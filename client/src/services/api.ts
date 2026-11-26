@@ -10,6 +10,9 @@ import {
   EnquiryFormValues,
   EnquiryResponse,
   ApiResponse,
+  Comparison,
+  Reel,
+  GooglePlacesData,
 } from '../types';
 
 const API_BASE_URL =
@@ -25,6 +28,7 @@ export const apiClient = axios.create({
 
 // Projects
 export const fetchProjects = async (params?: {
+  service?: string;
   category?: string;
   propertyType?: string;
   search?: string;
@@ -103,6 +107,29 @@ export const submitEnquiry = async (
 ): Promise<EnquiryResponse> => {
   const response = await apiClient.post<EnquiryResponse>('/enquiries', data);
   return response.data;
+};
+
+// Comparisons / Transformations
+export const fetchComparisons = async (): Promise<Comparison[]> => {
+  const response = await apiClient.get<ApiResponse<Comparison[]>>('/comparisons');
+  return response.data.data;
+};
+
+export const fetchLatestComparison = async (): Promise<Comparison | null> => {
+  const response = await apiClient.get<ApiResponse<Comparison | null>>('/comparisons/latest');
+  return response.data.data;
+};
+
+// Reels
+export const fetchReels = async (): Promise<Reel[]> => {
+  const response = await apiClient.get<ApiResponse<Reel[]>>('/reels');
+  return response.data.data;
+};
+
+// Reviews
+export const fetchGoogleReviews = async (): Promise<GooglePlacesData> => {
+  const response = await apiClient.get<ApiResponse<GooglePlacesData>>('/reviews');
+  return response.data.data;
 };
 
 // Settings

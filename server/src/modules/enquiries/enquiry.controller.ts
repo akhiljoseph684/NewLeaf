@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { Enquiry } from './enquiry.model.js';
 import { generateEnquiryReference } from '../../utils/generateRef.js';
+import { sendEnquiryNotification } from '../../services/firebase.service.js';
+import { sendWhatsAppEnquiryNotification } from '../../services/whatsapp.service.js';
 
 export const createEnquiry = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -21,6 +23,19 @@ export const createEnquiry = async (req: Request, res: Response, next: NextFunct
     });
 
     console.log(`[Enquiry Created] Ref: ${referenceNumber} from ${name} (${phone}) for ${projectLocation}`);
+
+    // Trigger async push notification to active admin devices and WhatsApp notifications safely in background
+    Promise.allSettled([
+      sendEnquiryNotification(enquiry),
+      sendWhatsAppEnquiryNotification({
+        name,
+        phone,
+        interestedService,
+        projectLocation,
+        message,
+        referenceNumber,
+      }),
+    ]).catch((err) => console.error('[Notification Dispatch Error]', err));
 
     // Return reference number and success details immediately to client
     res.status(201).json({

@@ -10,9 +10,12 @@ build/
 out/
 
 # Environment files
-.env*.local
 .env
+.env*.local
+**/.env
+**/.env*.local
 !.env.example
+!**/.env.example
 
 # Logs
 npm-debug.log*
@@ -25,3 +28,4 @@ yarn-error.log*
 Thumbs.db
 .vscode/
 .idea/
+

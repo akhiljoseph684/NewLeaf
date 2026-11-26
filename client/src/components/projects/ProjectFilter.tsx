@@ -2,11 +2,12 @@
 
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { Service } from '@/types';
 
 interface ProjectFilterProps {
-  categories: string[];
-  selectedCategory: string;
-  onSelectCategory: (category: string) => void;
+  services: Service[];
+  selectedService: string;
+  onSelectService: (serviceSlug: string) => void;
   propertyTypes: string[];
   selectedPropertyType: string;
   onSelectPropertyType: (type: string) => void;
@@ -15,9 +16,9 @@ interface ProjectFilterProps {
 }
 
 export const ProjectFilter: React.FC<ProjectFilterProps> = ({
-  categories,
-  selectedCategory,
-  onSelectCategory,
+  services,
+  selectedService,
+  onSelectService,
   propertyTypes,
   selectedPropertyType,
   onSelectPropertyType,
@@ -69,29 +70,40 @@ export const ProjectFilter: React.FC<ProjectFilterProps> = ({
         </div>
       </div>
 
-      {/* Category Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        <span className="text-xs text-mutedTaupe font-medium mr-1 whitespace-nowrap">
-          Category:
-        </span>
-        {['All', ...categories].map((category) => {
-          const isSelected = selectedCategory === category;
-          return (
-            <button
-              key={category}
-              onClick={() => onSelectCategory(category)}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-                isSelected
-                  ? 'bg-charcoal text-white shadow-sm'
-                  : 'bg-cream/40 text-charcoal hover:bg-cream border border-borderCream'
-              }`}
-            >
-              {category}
-            </button>
-          );
-        })}
-      </div>
+      {/* Service-Based Filter Pills */}
+      {services.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <span className="text-xs text-mutedTaupe font-medium mr-1 whitespace-nowrap">
+            Service:
+          </span>
+          <button
+            onClick={() => onSelectService('All')}
+            className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+              selectedService === 'All'
+                ? 'bg-charcoal text-white shadow-sm'
+                : 'bg-cream/40 text-charcoal hover:bg-cream border border-borderCream'
+            }`}
+          >
+            All Services
+          </button>
+          {services.map((service) => {
+            const isSelected = selectedService === service.slug || selectedService === service.name;
+            return (
+              <button
+                key={service._id || service.slug}
+                onClick={() => onSelectService(service.slug)}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                  isSelected
+                    ? 'bg-charcoal text-white shadow-sm'
+                    : 'bg-cream/40 text-charcoal hover:bg-cream border border-borderCream'
+                }`}
+              >
+                {service.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
-

@@ -4,6 +4,7 @@ import { getPublicSettings } from './settings.controller.js';
 const router = Router();
 
 router.get('/public', getPublicSettings);
+router.get('/', getPublicSettings);
 
 export default router;
 

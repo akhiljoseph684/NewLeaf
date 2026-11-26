@@ -3,12 +3,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, ArrowRight, MapPin } from 'lucide-react';
+import { CheckCircle2, ArrowRight, MapPin, PackageCheck } from 'lucide-react';
 import { fetchServiceProjects, fetchServiceBySlug } from '@/services/api';
 import { ServicePortfolioGallery } from '@/components/services/ServicePortfolioGallery';
 import { ConsultationCta } from '@/components/home/ConsultationCta';
 import { SectionHeading } from '@/components/shared/SectionHeading';
-import { BUSINESS_INFO } from '@/lib/constants';
 
 interface ServiceDetailPageProps {
   params: {
@@ -29,7 +28,7 @@ export async function generateMetadata({
       openGraph: {
         title: `${service.name} | New Leaf Interiors Kochi`,
         description: service.description,
-        images: [{ url: service.coverImage }],
+        images: service.coverImage ? [{ url: service.coverImage }] : [],
       },
     };
   } catch {
@@ -51,7 +50,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
     notFound();
   }
 
-  const { service, projects, photographs, totalPhotographs } = data;
+  const { service, projects, photographs } = data;
+  const features = service.content?.features || [];
+  const deliverables = service.content?.deliverables || [];
+  const overview = service.content?.overview || service.description;
 
   return (
     <div className="pt-28 pb-16 bg-warmIvory min-h-screen">
@@ -83,26 +85,28 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative h-[420px] sm:h-[480px] rounded-2xl overflow-hidden shadow-elevated border border-borderCream">
-              <Image
-                src={service.coverImage}
-                alt={service.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+            <div className="relative h-[420px] sm:h-[480px] rounded-2xl overflow-hidden shadow-elevated border border-borderCream bg-cream">
+              {service.coverImage ? (
+                <Image
+                  src={service.coverImage}
+                  alt={service.name}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              ) : null}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Service Overview & Features */}
-      {service.content && (
+      {/* Service Overview, Features & Deliverables */}
+      {(overview || features.length > 0 || deliverables.length > 0) && (
         <section className="py-20 bg-cream/40 border-y border-borderCream mb-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-              <div className="lg:col-span-6 space-y-4">
+              <div className="lg:col-span-5 space-y-4">
                 <span className="text-xs uppercase tracking-[0.2em] text-terracotta font-medium">
                   Detailed Scope
                 </span>
@@ -110,32 +114,58 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                   Our Engineering & Design Approach
                 </h2>
                 <p className="text-sm sm:text-base text-mutedTaupe leading-relaxed font-light">
-                  {service.content.overview || service.description}
+                  {overview}
                 </p>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
-                <h3 className="font-serif text-xl font-medium text-charcoal mb-4">
-                  Key Specifications & Inclusions
-                </h3>
-                <div className="grid grid-cols-1 gap-3">
-                  {service.content.features?.map((feature, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3 p-4 bg-warmIvory rounded-xl border border-borderCream"
-                    >
-                      <CheckCircle2 className="w-5 h-5 text-terracotta shrink-0 mt-0.5" />
-                      <span className="text-sm text-charcoal/90">{feature}</span>
+              <div className="lg:col-span-7 space-y-8">
+                {/* Features List */}
+                {features.length > 0 && (
+                  <div>
+                    <h3 className="font-serif text-xl font-medium text-charcoal mb-4">
+                      Key Specifications & Inclusions
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {features.map((feature, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-3 p-4 bg-warmIvory rounded-xl border border-borderCream"
+                        >
+                          <CheckCircle2 className="w-5 h-5 text-terracotta shrink-0 mt-0.5" />
+                          <span className="text-sm text-charcoal/90">{feature}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                )}
+
+                {/* Deliverables List */}
+                {deliverables.length > 0 && (
+                  <div className="pt-6 border-t border-borderCream/80">
+                    <h3 className="font-serif text-xl font-medium text-charcoal mb-4 flex items-center gap-2">
+                      <PackageCheck className="w-5 h-5 text-emerald-700" />
+                      <span>Tangible Handover Deliverables</span>
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {deliverables.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-3 p-4 bg-warmIvory rounded-xl border border-borderCream"
+                        >
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                          <span className="text-sm text-charcoal/90">{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Automatic Service Portfolio Gallery (Critical Requirement) */}
+      {/* Automatic Service Portfolio Gallery */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
         <SectionHeading
           badge="Live Portfolio"
@@ -143,10 +173,18 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
           subtitle={`Aggregated real photographs of completed ${service.name} collections from our published Kochi projects.`}
         />
 
-        <ServicePortfolioGallery
-          photographs={photographs}
-          serviceName={service.name}
-        />
+        {photographs && photographs.length > 0 ? (
+          <ServicePortfolioGallery
+            photographs={photographs}
+            serviceName={service.name}
+          />
+        ) : (
+          <div className="py-16 text-center bg-white/60 rounded-2xl border border-dashed border-borderCream p-8">
+            <p className="text-sm text-mutedTaupe">
+              No photographs currently aggregated for this service offering.
+            </p>
+          </div>
+        )}
       </section>
 
       {/* Projects featuring this Service */}
@@ -166,13 +204,15 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                 className="group bg-white rounded-2xl overflow-hidden border border-borderCream shadow-subtle hover:shadow-elevated transition-all flex flex-col"
               >
                 <div className="relative h-64 w-full overflow-hidden bg-cream">
-                  <Image
-                    src={proj.coverImage}
-                    alt={proj.displayTitle}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
+                  {proj.coverImage && (
+                    <Image
+                      src={proj.coverImage}
+                      alt={proj.displayTitle}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <h4 className="font-serif text-xl font-medium">
@@ -200,4 +240,3 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
     </div>
   );
 }
-

@@ -4,7 +4,7 @@ A complete, premium, production-quality public website for **New Leaf Interiors*
 
 - **Founder & Principal**: Manu Augustine
 - **Studio Address**: 14/1284, Augustus Cyril Line, Nazareth, Kochi, Kerala 682002, India
-- **Phone & WhatsApp**: +91 95671 32445
+- **Phone & WhatsApp**: +91 95448 10427
 - **Instagram**: [https://www.instagram.com/newleaf_interiors43/](https://www.instagram.com/newleaf_interiors43/)
 - **Website Domain**: [https://newleaf-interior.in/](https://newleaf-interior.in/)
 - **Studio Hours**: Monday–Saturday: 10 AM–6 PM | Sunday: Closed
@@ -73,6 +73,7 @@ NewLeaf/
 ## 2. Technology Stack
 
 ### Frontend
+
 - **Framework**: Next.js 14 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS with custom editorial brand colors
@@ -82,6 +83,7 @@ NewLeaf/
 - **API Client**: Axios
 
 ### Backend
+
 - **Runtime**: Node.js (v20+)
 - **Framework**: Express.js
 - **Language**: TypeScript
@@ -106,7 +108,7 @@ NewLeaf/
 ## 4. Key Phase 1 Features
 
 1. **Editorial Homepage**:
-   - Hero section with verified tagline: *"Spaces Designed Around Your Life."*
+   - Hero section with verified tagline: _"Spaces Designed Around Your Life."_
    - Studio philosophy & context-specific Kerala space planning pillars.
    - About New Leaf Interiors and Founder Manu Augustine.
    - Dynamic featured services and featured projects from MongoDB.
@@ -123,7 +125,7 @@ NewLeaf/
 
 3. **Dynamic Project Rooms**:
    - Each project has its own authentic room structure (no rigid room templates).
-   - Public title configurability (`showOwnerName: true` displays *"Rahul Thomas Residence"*; `showOwnerName: false` displays *"Contemporary Waterfront Villa - Aluva"*).
+   - Public title configurability (`showOwnerName: true` displays _"Rahul Thomas Residence"_; `showOwnerName: false` displays _"Contemporary Waterfront Villa - Aluva"_).
    - High-resolution fullscreen lightbox with caption display and keyboard navigation.
 
 4. **Curated Room Galleries**:
@@ -132,7 +134,7 @@ NewLeaf/
 
 5. **Customer Enquiry Workflow**:
    - Interactive validated contact form.
-   - Enquiries are persisted to MongoDB *first* before any external notifications.
+   - Enquiries are persisted to MongoDB _first_ before any external notifications.
    - Generates a unique customer reference code: `NLI-YYYYMMDD-XXXX`.
    - Embedded Google Maps directions to the Nazareth studio.
 
@@ -146,6 +148,7 @@ NewLeaf/
 ## 5. Environment Variables
 
 ### Backend (`server/.env`)
+
 ```env
 PORT=5000
 NODE_ENV=development
@@ -158,6 +161,7 @@ CLOUDINARY_API_SECRET=your_api_secret
 ```
 
 ### Frontend (`client/.env.local`)
+
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
 NEXT_PUBLIC_SITE_URL=https://newleaf-interior.in
@@ -171,16 +175,19 @@ NEXT_PUBLIC_GOOGLE_MAPS_URL=https://maps.google.com/?q=14/1284,+Augustus+Cyril+L
 ### Local Development
 
 1. **Install Dependencies**:
+
    ```bash
    npm install
    ```
 
 2. **Seed the Database with Curated Kochi Projects**:
+
    ```bash
    npm run seed --prefix server
    ```
 
 3. **Run Backend API Server**:
+
    ```bash
    npm run dev:server
    # Runs on http://localhost:5000
@@ -195,8 +202,9 @@ NEXT_PUBLIC_GOOGLE_MAPS_URL=https://maps.google.com/?q=14/1284,+Augustus+Cyril+L
 ### Docker Deployment
 
 To launch MongoDB, backend API, and frontend client together:
+
 ```bash
 docker-compose up --build -d
 ```
-Access the website at `http://localhost:3000` and API at `http://localhost:5000/api/v1/health`.
 
+Access the website at `http://localhost:3000` and API at `http://localhost:5000/api/v1/health`.

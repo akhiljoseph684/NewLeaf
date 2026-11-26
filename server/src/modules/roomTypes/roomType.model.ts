@@ -6,7 +6,6 @@ export interface IRoomType extends Document {
   description: string;
   coverImage: string;
   isActive: boolean;
-  displayOrder: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,10 +17,12 @@ const RoomTypeSchema = new Schema<IRoomType>(
     description: { type: String, default: '' },
     coverImage: { type: String, required: true },
     isActive: { type: Boolean, default: true, index: true },
-    displayOrder: { type: Number, default: 0, index: true },
   },
   { timestamps: true }
 );
+
+// Compound index for sorting
+RoomTypeSchema.index({ createdAt: 1, name: 1 });
 
 export const RoomType = model<IRoomType>('RoomType', RoomTypeSchema);
 

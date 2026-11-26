@@ -1,9 +1,25 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Phone, MessageCircle, ArrowRight } from 'lucide-react';
-import { BUSINESS_INFO } from '@/lib/constants';
+import { useBusinessSettings } from '@/store/hooks';
+import { formatPhoneLink, formatWhatsAppLink } from '@/store/slices/settingsSlice';
 
 export const ConsultationCta: React.FC = () => {
+  const { business } = useBusinessSettings();
+  const phone = business?.phoneNumber || business?.phone;
+  const whatsapp = business?.whatsappNumber || business?.whatsapp;
+  const phoneLink = formatPhoneLink(phone);
+  const whatsappUrl = formatWhatsAppLink(
+    whatsapp,
+    "Hi New Leaf Interiors, I would like to book a personal interior design consultation."
+  );
+
+  const studioLocation = [business?.address?.area, business?.address?.city]
+    .filter(Boolean)
+    .join(', ') || 'Kochi';
+
   return (
     <section className="py-20 bg-charcoal text-cream relative overflow-hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
@@ -16,7 +32,7 @@ export const ConsultationCta: React.FC = () => {
         </h2>
 
         <p className="text-base sm:text-lg text-cream/75 max-w-2xl mx-auto font-light leading-relaxed mb-10">
-          Reach out for a personal consultation at our studio in Nazareth, Kochi, or
+          Reach out for a personal consultation at our studio in {studioLocation}, or
           schedule an on-site visit to discuss your space and vision.
         </p>
 
@@ -29,26 +45,31 @@ export const ConsultationCta: React.FC = () => {
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
 
-          <a
-            href={BUSINESS_INFO.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase tracking-widest font-semibold rounded-full shadow-subtle hover:shadow-elevated transition-all"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>Chat on WhatsApp</span>
-          </a>
+          {whatsappUrl ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase tracking-widest font-semibold rounded-full shadow-subtle hover:shadow-elevated transition-all"
+              aria-label="Chat directly on WhatsApp"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Chat on WhatsApp</span>
+            </a>
+          ) : null}
 
-          <a
-            href={`tel:${BUSINESS_INFO.phoneClean}`}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 bg-white/10 hover:bg-white/20 text-cream text-xs uppercase tracking-widest font-semibold rounded-full border border-white/20 transition-all"
-          >
-            <Phone className="w-4 h-4 text-terracotta" />
-            <span>{BUSINESS_INFO.phone}</span>
-          </a>
+          {phone && phoneLink ? (
+            <a
+              href={phoneLink}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 bg-white/10 hover:bg-white/20 text-cream text-xs uppercase tracking-widest font-semibold rounded-full border border-white/20 transition-all"
+              aria-label={`Call ${phone}`}
+            >
+              <Phone className="w-4 h-4 text-terracotta" />
+              <span>{phone}</span>
+            </a>
+          ) : null}
         </div>
       </div>
     </section>
   );
 };
-

@@ -1,15 +1,14 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { ContactForm } from '@/components/contact/ContactForm';
-import { ContactInfoCard } from '@/components/contact/ContactInfoCard';
-import { MapEmbed } from '@/components/contact/MapEmbed';
-import { SectionHeading } from '@/components/shared/SectionHeading';
-import { BUSINESS_INFO } from '@/lib/constants';
+import React from "react";
+import type { Metadata } from "next";
+import { ContactForm } from "@/components/contact/ContactForm";
+import { ContactInfoCard } from "@/components/contact/ContactInfoCard";
+import { MapEmbed } from "@/components/contact/MapEmbed";
+import { SectionHeading } from "@/components/shared/SectionHeading";
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Studio in Nazareth, Kochi | New Leaf Interiors',
+  title: "Contact Us | Studio in Nazareth, Kochi | New Leaf Interiors",
   description:
-    'Get in touch with New Leaf Interiors in Kochi, Kerala. Book a consultation for modular kitchens, complete home interiors, and turnkey design solutions. Call +91 95671 32445.',
+    "Get in touch with New Leaf Interiors in Kochi, Kerala. Book a consultation for modular kitchens, complete home interiors, and turnkey design solutions. Call +91 95448 10427.",
 };
 
 interface ContactPageProps {
@@ -19,7 +18,7 @@ interface ContactPageProps {
 }
 
 export default function ContactPage({ searchParams }: ContactPageProps) {
-  const initialService = searchParams?.service || '';
+  const initialService = searchParams?.service || "";
 
   return (
     <div className="pt-28 pb-16 bg-warmIvory min-h-screen">
@@ -49,4 +48,3 @@ export default function ContactPage({ searchParams }: ContactPageProps) {
     </div>
   );
 }
-

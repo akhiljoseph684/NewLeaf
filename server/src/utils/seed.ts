@@ -1,728 +1,612 @@
-import mongoose from 'mongoose';
-import { ENV } from '../config/env.js';
-import { Settings } from '../modules/settings/settings.model.js';
-import { Service } from '../modules/services/service.model.js';
-import { RoomType } from '../modules/roomTypes/roomType.model.js';
-import { Project } from '../modules/projects/project.model.js';
-import { ProjectRoom } from '../modules/projectRooms/projectRoom.model.js';
+import mongoose from "mongoose";
+import bcrypt from "bcrypt";
+import { ENV } from "../config/env.js";
+import { Settings } from "../modules/settings/settings.model.js";
+import { Service } from "../modules/services/service.model.js";
+import { RoomType } from "../modules/roomTypes/roomType.model.js";
+import { Project } from "../modules/projects/project.model.js";
+import { ProjectRoom } from "../modules/projectRooms/projectRoom.model.js";
+import { User } from "../modules/auth/user.model.js";
+import { Reel } from "../modules/reels/reel.model.js";
 
 const seedData = async () => {
   try {
-    console.log('[Seed] Connecting to database...');
+    console.log("[Seed] Connecting to database...");
     await mongoose.connect(ENV.MONGODB_URI);
-    console.log('[Seed] Connected to MongoDB');
+    console.log("[Seed] Connected to MongoDB");
 
-    // Clear existing collections
+    // Clear existing collections safely for fresh seed
     await Promise.all([
       Settings.deleteMany({}),
       Service.deleteMany({}),
       RoomType.deleteMany({}),
       Project.deleteMany({}),
       ProjectRoom.deleteMany({}),
+      Reel.deleteMany({}),
     ]);
-    console.log('[Seed] Cleared existing data');
+    console.log("[Seed] Cleared existing data");
 
-    // 1. Seed Settings
-    const settings = await Settings.create({
-      businessName: 'New Leaf Interiors',
-      founderName: 'Manu Augustine',
-      tagline: 'Spaces Designed Around Your Life.',
+    // 0. Seed Default Super Admin if not exists
+    const adminEmail =
+      process.env.SUPERADMIN_EMAIL || "admin@newleaf-interior.in";
+    const adminPassword =
+      process.env.SUPERADMIN_PASSWORD || "NewLeafAdmin2026!";
+    const existingAdmin = await User.findOne({ email: adminEmail });
+    if (!existingAdmin) {
+      const passwordHash = await bcrypt.hash(adminPassword, 12);
+      await User.create({
+        username: "superadmin",
+        email: adminEmail,
+        passwordHash,
+        role: "SUPER_ADMIN",
+        isActive: true,
+      });
+      console.log(`[Seed] Seeded default Super Admin (${adminEmail})`);
+    } else {
+      console.log("[Seed] Super Admin already exists");
+    }
+
+    // 1. Seed Settings with 7-Day Business Hours
+    await Settings.create({
+      businessName: "New Leaf Interiors",
+      founderName: "Manu Augustine",
+      tagline: "Spaces Designed Around Your Life.",
       description:
-        'Thoughtfully designed interiors that bring together comfort, functionality and timeless aesthetics.',
+        "Thoughtfully designed interiors that bring together comfort, functionality and timeless aesthetics.",
       address: {
-        line1: '14/1284, Augustus Cyril Line',
-        area: 'Nazareth',
-        city: 'Kochi',
-        state: 'Kerala',
-        postalCode: '682002',
-        country: 'India',
+        line1: "14/1284, Augustus Cyril Line",
+        area: "Nazareth",
+        street: "Augustus Cyril Line",
+        city: "Kochi",
+        state: "Kerala",
+        postalCode: "682002",
+        country: "India",
         fullAddress:
-          '14/1284, Augustus Cyril Line, Nazareth, Kochi, Kerala 682002, India.',
+          "14/1284, Augustus Cyril Line, Nazareth, Kochi, Kerala 682002, India.",
         googleMapsUrl:
-          'https://maps.google.com/?q=14/1284,+Augustus+Cyril+Line,+Nazareth,+Kochi,+Kerala+682002',
+          "https://maps.google.com/?q=14/1284,+Augustus+Cyril+Line,+Nazareth,+Kochi,+Kerala+682002",
       },
-      phone: '+91 95671 32445',
-      whatsapp: '+91 95671 32445',
-      instagram: 'https://www.instagram.com/newleaf_interiors43/',
-      domain: 'https://newleaf-interior.in/',
+      phoneNumber: "+91 95448 10427",
+      phone: "+91 95448 10427",
+      whatsappNumber: "+91 95448 10427",
+      whatsapp: "+91 95448 10427",
+      instagram: "https://www.instagram.com/newleaf_interiors43/",
+      domain: "https://newleaf-interior.in/",
       businessHours: {
-        weekdays: 'Monday–Saturday: 10 AM–6 PM',
-        sunday: 'Sunday: Closed',
+        monday: {
+          isOpen: true,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        tuesday: {
+          isOpen: true,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        wednesday: {
+          isOpen: true,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        thursday: {
+          isOpen: true,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        friday: {
+          isOpen: true,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        saturday: {
+          isOpen: true,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        sunday: {
+          isOpen: false,
+          openingTime: "10:00 AM",
+          closingTime: "06:00 PM",
+        },
+        weekdays: "Monday–Saturday: 10 AM–6 PM",
       },
     });
-    console.log('[Seed] Seeded Settings');
+    console.log("[Seed] Seeded Settings with 7-day schedule");
 
     // 2. Seed Room Types
     const roomTypesData = [
       {
-        name: 'Living Room',
-        slug: 'living-room',
-        description: 'Spacious living areas centered on natural light, bespoke seating, and refined material palettes.',
-        coverImage: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-        displayOrder: 1,
+        name: "Living Room",
+        slug: "living-room",
+        description:
+          "Modern living room interiors featuring TV units, wall panels, false ceilings, lighting, and customized furniture.",
         isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
       },
       {
-        name: 'Modular Kitchen',
-        slug: 'modular-kitchen',
-        description: 'Ergonomic, heat-resistant and moisture-resistant modular kitchens tailored to Kerala culinary traditions.',
-        coverImage: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80',
-        displayOrder: 2,
+        name: "Modular Kitchen",
+        slug: "modular-kitchen",
+        description:
+          "Customized modular kitchens featuring modern cabinets, countertops, storage solutions, and premium finishes.",
         isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
       },
       {
-        name: 'Bedroom',
-        slug: 'bedroom',
-        description: 'Serene, sound-damped sanctuaries with tailored headboards, layered lighting, and tactile linen finishes.',
-        coverImage: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
-        displayOrder: 3,
+        name: "Bedroom",
+        slug: "bedroom",
+        description:
+          "Elegant bedroom interiors with customized cots, wardrobes, headboards, lighting, and smart storage solutions.",
         isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80",
       },
       {
-        name: 'Wardrobe',
-        slug: 'wardrobe',
-        description: 'Floor-to-ceiling storage solutions, walk-in closets, and concealed organizers built from marine-grade plywood.',
-        coverImage: 'https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1200&q=80',
-        displayOrder: 4,
+        name: "Wardrobe",
+        slug: "wardrobe",
+        description:
+          "Custom-built wardrobes, sliding door wardrobes, hinged wardrobes, and walk-in closet designs.",
         isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1631679706909-1844bbd07221?auto=format&fit=crop&w=1200&q=80",
       },
       {
-        name: 'TV Unit',
-        slug: 'tv-unit',
-        description: 'Minimalist media consoles with concealed wire management, acoustic paneling, and ambient cove lighting.',
-        coverImage: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80',
-        displayOrder: 5,
+        name: "TV Unit",
+        slug: "tv-unit",
+        description:
+          "Contemporary TV units, entertainment walls, floating cabinets, decorative panels, and integrated storage.",
         isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
       },
       {
-        name: 'Dining Area',
-        slug: 'dining-room',
-        description: 'Intimate dining environments anchored by handcrafted solid wood tables and warm statement lighting.',
-        coverImage: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80',
-        displayOrder: 6,
+        name: "Dining Room",
+        slug: "dining-room",
+        description:
+          "Stylish dining spaces with customized dining furniture, crockery units, storage cabinets, and decorative lighting.",
         isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1200&q=80",
+      },
+      {
+        name: "Pooja Room",
+        slug: "pooja-room",
+        description:
+          "Traditional and contemporary pooja room interiors with customized mandirs, decorative panels, and lighting.",
+        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80",
+      },
+      {
+        name: "Kids Room",
+        slug: "kids-room",
+        description:
+          "Creative kids room interiors with customized beds, study units, wardrobes, storage, and child-friendly designs.",
+        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1617104678098-de229db51175?auto=format&fit=crop&w=1200&q=80",
       },
     ];
 
     const createdRoomTypes = await RoomType.insertMany(roomTypesData);
-    const roomTypeMap = new Map(createdRoomTypes.map((rt) => [rt.slug, rt]));
-    console.log('[Seed] Seeded Room Types');
+    console.log(`[Seed] Seeded ${createdRoomTypes.length} Room Types`);
 
-    // 3. Seed Services
+    const roomTypeMap = new Map<string, any>();
+    createdRoomTypes.forEach((rt) => roomTypeMap.set(rt.slug, rt));
+
+    // 3. Seed Services with Complete Content (Features, Deliverables, Overview)
     const servicesData = [
       {
-        name: 'Complete Home Interiors',
-        slug: 'complete-home-interiors',
-        description: 'Comprehensive, end-to-end residential interior design from structural layout planning to final styling.',
+        name: "Kitchen Furnishing",
+        slug: "kitchen-furnishing",
+        description:
+          "Custom-designed modular kitchens, kitchen cabinets, countertops, storage solutions, and complete kitchen furnishing with professional onsite services.",
+        isActive: true,
         content: {
           overview:
-            'Our turnkey complete home interior service transforms bare shells into cohesive, personalized homes. We handle space planning, custom cabinetry, material procurement, on-site execution, and decorative styling under a unified project manager.',
+            "Transform your kitchen into a functional and elegant space with our customized kitchen furnishing solutions. From space-efficient layouts to premium cabinetry and modern finishes, we handle every detail from design to installation.",
           features: [
-            'Comprehensive 3D visualizations and material samples',
-            'Full space planning, electrical and ceiling coordination',
-            'Bespoke cabinetry utilizing BWP 710 marine plywood',
-            'Dedicated site supervisor and strict timeline tracking',
-            'Hassle-free 10-year structural warranty on woodwork',
+            "Custom Modular Kitchen Design",
+            "Premium Kitchen Cabinets & Storage",
+            "BWP 710 Marine-Grade Plywood Options",
+            "Modern Kitchen Accessories & Hardware",
+            "Custom Countertops & Backsplash",
+            "Onsite Measurement & Installation Services",
           ],
           deliverables: [
-            'Concept moodboards and material specifications',
-            'Detailed architectural MEP drawings',
-            'Full furniture procurement and site execution',
-            'Deep cleaning and handover ceremony',
+            "Customized Kitchen Layout & 3D Design",
+            "Kitchen Cabinet & Storage Fabrication",
+            "Material Selection & Finish Consultation",
+            "Electrical & Plumbing Layout Coordination",
+            "Professional Onsite Installation",
+            "Final Quality Inspection",
           ],
         },
-        coverImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['living-room', 'modular-kitchen', 'bedroom', 'wardrobe', 'tv-unit', 'dining-room'],
-        displayOrder: 1,
-        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+        matchingRoomTypeSlugs: ["modular-kitchen"],
       },
       {
-        name: 'Modular Kitchen Design',
-        slug: 'modular-kitchen-design',
-        description: 'High-performance modular kitchens engineered for tropical durability, heavy daily cooking, and effortless maintenance.',
+        name: "Wardrobes",
+        slug: "custom-wardrobes",
+        description:
+          "Custom-built wardrobes, sliding wardrobes, hinged wardrobes, walk-in closets, and smart storage solutions with onsite measurement and installation.",
+        isActive: true,
         content: {
           overview:
-            'Kitchens are the heart of Kerala homes. We engineer modular kitchens combining German hardware (Hafele, Blum) with boiling-water-proof (BWP) marine ply and scratch-resistant acrylic or PU lacquer finishes.',
+            "Maximize your bedroom storage with beautifully designed custom wardrobes. We create wardrobes that combine modern aesthetics, intelligent storage arrangements, durable materials, and personalized finishes to suit your space.",
           features: [
-            'BWP 710 Marine-grade termite resistant cabinetry',
-            'Soft-close Blum/Hafele drawer runners and hinges',
-            'Quartz, Nano-white and granite countertop integration',
-            'Custom pull-out spice racks, tall units and tandem boxes',
-            'Optimized kitchen work triangle (Cooktop, Sink, Refrigerator)',
+            "Custom-Made Wardrobe Designs",
+            "Sliding & Hinged Door Wardrobes",
+            "Walk-In Wardrobe Solutions",
+            "Premium Plywood & Hardware Options",
+            "Internal Storage & Organizer Systems",
+            "Onsite Measurement & Installation",
           ],
           deliverables: [
-            'Customized 3D render & plumbing layout',
-            'Precision factory-finished carcases & shutters',
-            'Under-cabinet LED strip task lighting',
+            "Customized Wardrobe Layout & 3D Design",
+            "Wardrobe Cabinet Fabrication",
+            "Internal Shelving & Drawer Configuration",
+            "Material & Finish Selection",
+            "Professional Onsite Installation",
+            "Final Alignment & Quality Inspection",
           ],
         },
-        coverImage: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['modular-kitchen'],
-        displayOrder: 2,
-        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1631679706909-1844bbd07221?auto=format&fit=crop&w=1200&q=80",
+        matchingRoomTypeSlugs: ["wardrobe", "bedroom"],
       },
       {
-        name: 'Wardrobe Design',
-        slug: 'wardrobe-design',
-        description: 'Bespoke storage systems, built-in wardrobes, and walk-in dressing suites designed for organized modern living.',
+        name: "TV Units",
+        slug: "modern-tv-units",
+        description:
+          "Modern customized TV units, entertainment walls, floating TV cabinets, decorative wall panels, and integrated storage solutions with onsite installation.",
+        isActive: true,
         content: {
           overview:
-            'Say goodbye to clutter. Our wardrobe designs maximize every vertical inch with concealed drawer partitions, integrated sensor lighting, profile glass doors, and humidity-conscious ventilation.',
+            "Enhance your living room with stylish and functional TV unit designs. Our customized entertainment units combine modern wall panels, concealed storage, elegant finishes, and practical cable management to create a sophisticated focal point.",
           features: [
-            'Floor-to-ceiling sliding, hinged or profile glass doors',
-            'Integrated automatic sensor LED illumination',
-            'Velvet-lined jewelry trays and pull-out trouser racks',
-            'Anti-warp structural reinforcement for tropical climate',
+            "Modern & Minimalist TV Unit Designs",
+            "Floating & Wall-Mounted TV Cabinets",
+            "Decorative Wall Panels & Backdrops",
+            "Integrated Storage & Display Shelves",
+            "Concealed Cable Management Solutions",
+            "Onsite Measurement & Installation",
           ],
           deliverables: [
-            'Internal layout ergonomic 3D schematics',
-            'Custom hardware and soft-close dampers',
+            "Customized TV Unit Design & 3D Visualization",
+            "TV Cabinet & Wall Panel Fabrication",
+            "Storage & Display Unit Configuration",
+            "Material & Finish Consultation",
+            "Professional Onsite Installation",
+            "Final Finishing & Quality Inspection",
           ],
         },
-        coverImage: 'https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['wardrobe'],
-        displayOrder: 3,
-        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+        matchingRoomTypeSlugs: ["tv-unit", "living-room"],
       },
       {
-        name: 'Living Room Design',
-        slug: 'living-room-design',
-        description: 'Warm, hospitable living spaces featuring layered lighting, acoustic wall panels, and bespoke seating.',
+        name: "Cots",
+        slug: "custom-bedroom-cots",
+        description:
+          "Custom-designed bedroom cots, modern bed frames, storage beds, hydraulic beds, and personalized bedroom furniture with onsite measurement and installation.",
+        isActive: true,
         content: {
           overview:
-            'Your living area sets the tone of your residence. We curate serene spaces with natural veneers, breathable linen textiles, fluted wood detailing, and architectural false ceilings.',
+            "Create a comfortable and elegant bedroom with our customized cot and bed furnishing solutions. We design and fabricate beds that combine durability, comfort, smart storage, and attractive finishes according to your bedroom requirements.",
           features: [
-            'Architectural false ceiling with warm indirect cove lighting',
-            'Custom hardwood sofas and ergonomic lounge chairs',
-            'Fluted wall accents and imported marble texture highlights',
-            'Acoustic balance for entertainment and quiet conversation',
+            "Custom-Designed Bedroom Cots",
+            "Modern & Contemporary Bed Designs",
+            "Hydraulic & Storage Bed Options",
+            "Premium Material & Finish Selection",
+            "Customized Headboard Designs",
+            "Onsite Measurement & Installation",
           ],
           deliverables: [
-            'Lighting & electrical load schematics',
-            'Custom artisan furniture manufacturing',
+            "Customized Cot Design & Dimensions",
+            "Bed Frame & Headboard Fabrication",
+            "Storage Bed Configuration",
+            "Material & Finish Consultation",
+            "Professional Onsite Installation",
+            "Final Stability & Quality Inspection",
           ],
         },
-        coverImage: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['living-room', 'dining-room'],
-        displayOrder: 4,
-        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80",
+        matchingRoomTypeSlugs: ["bedroom"],
       },
       {
-        name: 'TV Unit Design',
-        slug: 'tv-unit-design',
-        description: 'Contemporary entertainment hubs with zero-cable visibility, ambient backlighting, and display shelving.',
+        name: "General Interior Design",
+        slug: "general-interior-design",
+        description:
+          "Complete residential interior design solutions including living rooms, bedrooms, kitchens, wardrobes, TV units, false ceilings, lighting, and customized furniture with end-to-end onsite execution.",
+        isActive: true,
         content: {
           overview:
-            'Transform your entertainment wall into a focal work of art. We design floating consoles with soundbar cavities, fluted charcoal backdrops, and hidden service panels.',
+            "Transform your house into a beautifully designed home with our comprehensive interior design solutions. From initial space planning and 3D visualization to customized furniture, material selection, and final execution, we provide personalized interior solutions for every part of your home.",
           features: [
-            '100% concealed wire channels and power conduit management',
-            'Subtle LED backlight halos and display vitrines',
-            'Floating cantilevered consoles with soft-touch drawers',
-            'Integrated acoustic slatted timber paneling',
+            "Complete Residential Interior Design",
+            "Living Room & Bedroom Interior Solutions",
+            "Customized Kitchen & Wardrobe Designs",
+            "False Ceiling & Architectural Lighting",
+            "Premium Materials & Personalized Finishes",
+            "3D Interior Design & Visualization",
+            "Dedicated Onsite Project Supervision",
+            "End-to-End Onsite Execution",
           ],
           deliverables: [
-            'Screen scale and sightline calculations',
-            'Precision CNC timber and stone composite fabrication',
+            "Complete Home Interior Layout Planning",
+            "Photorealistic 3D Interior Visualizations",
+            "Electrical & Plumbing Layout Coordination",
+            "Customized Furniture & Cabinetry",
+            "False Ceiling & Lighting Plans",
+            "Material Selection & Color Consultation",
+            "Onsite Installation & Project Supervision",
+            "Final Handover & Quality Inspection",
           ],
         },
-        coverImage: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['tv-unit'],
-        displayOrder: 5,
-        isActive: true,
-      },
-      {
-        name: 'Bedroom Interiors',
-        slug: 'bedroom-interiors',
-        description: 'Restful, personal retreats designed with upholstered headboards, calming earthy palettes, and warm illumination.',
-        content: {
-          overview:
-            'A sanctuary designed for restorative rest. We balance soft tactile textures, blackout drapery recesses, ambient bedside pendants, and noise-dampening flooring.',
-          features: [
-            'Custom upholstered king & queen platform beds',
-            'Integrated bedside floating tables with wireless charging',
-            'Curated neutral tones (warm ivory, muted taupe, warm terracotta)',
-            'Layered dimmable circadian lighting',
-          ],
-          deliverables: [
-            'Complete bedroom styling and mattress consultation',
-            'Built-in dresser and vanity mirror installations',
-          ],
-        },
-        coverImage: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['bedroom'],
-        displayOrder: 6,
-        isActive: true,
-      },
-      {
-        name: 'Custom Furniture',
-        slug: 'custom-furniture',
-        description: 'Handcrafted dining tables, accent consoles, and bespoke cabinetry built by master carpenters.',
-        content: {
-          overview:
-            'Mass-market furniture rarely matches specific room proportions. Our master carpenters handcraft custom solid wood dining tables, ergonomic desks, credenzas, and vanity units.',
-          features: [
-            'Seasoned teak, mahogany, and white oak craftsmanship',
-            'Water-resistant matte PU and natural oil finishes',
-            'Tailored exact millimetric room fitment',
-            'Reinforced joinery designed for multi-generational longevity',
-          ],
-          deliverables: [
-            'Detailed joinery shop drawings',
-            'Hand-selected timber slab selection',
-          ],
-        },
-        coverImage: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['living-room', 'dining-room', 'bedroom'],
-        displayOrder: 7,
-        isActive: true,
-      },
-      {
-        name: 'Turnkey Interior Solutions',
-        slug: 'turnkey-interior-solutions',
-        description: 'Single-window design and build delivery from architectural shell to turnkey key handover.',
-        content: {
-          overview:
-            'Ideal for busy professionals and Non-Resident Keralites (NRIs) who want a stress-free experience. We manage civil modifications, false ceilings, plumbing, electrical, tiling, woodwork, and decor with digital milestone reporting.',
-          features: [
-            'Single contract and dedicated single point of contact',
-            'Weekly WhatsApp video walkthroughs and photo logs',
-            'Fixed price and milestone-based payments with zero hidden fees',
-            'Strict adherence to handover deadlines',
-          ],
-          deliverables: [
-            'Complete civil, electrical, plumbing & decor execution',
-            'Deep chemical cleaning and formal move-in handover',
-          ],
-        },
-        coverImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-        matchingRoomTypeSlugs: ['living-room', 'modular-kitchen', 'bedroom', 'wardrobe', 'tv-unit', 'dining-room'],
-        displayOrder: 8,
-        isActive: true,
+        coverImage:
+          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+        matchingRoomTypeSlugs: [
+          "living-room",
+          "modular-kitchen",
+          "bedroom",
+          "wardrobe",
+          "tv-unit",
+        ],
       },
     ];
 
-    await Service.insertMany(servicesData);
-    console.log('[Seed] Seeded Services');
+    const createdServices = await Service.insertMany(servicesData);
+    console.log(
+      `[Seed] Seeded ${createdServices.length} Services with full content`,
+    );
 
-    // 4. Seed Projects (Kochi, Kerala based real context, dynamic room collections)
-    const projectsData = [
-      {
-        ownerName: 'Rahul Thomas',
-        showOwnerName: true,
-        slug: 'rahul-thomas-residence-kakkanad',
-        projectCategory: 'Residential Interiors',
-        propertyType: '3BHK Luxury Apartment',
-        location: 'Kakkanad, Kochi',
-        description:
-          'A contemporary residence characterized by natural teak finishes, subtle cove lighting, and open-concept living. Designed for a software executive prioritizing clean geometry and seamless storage.',
-        startDate: new Date('2024-03-01'),
-        completionDate: new Date('2024-07-20'),
-        coverImage: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-        isFeatured: true,
-        status: 'published',
-        seo: {
-          metaTitle: 'Rahul Thomas Residence - Interior Design in Kakkanad, Kochi',
-          metaDescription: 'Contemporary 3BHK apartment interior design executed in Kakkanad, Kochi by New Leaf Interiors.',
-          keywords: ['Kakkanad interiors', 'Kochi apartment interior', '3BHK Kochi design'],
-        },
-      },
-      {
-        ownerName: 'Dr. Arun Varma',
-        showOwnerName: true,
-        slug: 'dr-arun-varma-residence-panampilly-nagar',
-        projectCategory: 'Turnkey Renovation',
-        propertyType: '4BHK Independent Villa',
-        location: 'Panampilly Nagar, Kochi',
-        description:
-          'A serene residential villa blending classical Kerala woodwork with minimalist modern European accents. Features an open modular kitchen, custom walk-in wardrobe, and natural limestone textures.',
-        startDate: new Date('2024-01-15'),
-        completionDate: new Date('2024-06-10'),
-        coverImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-        isFeatured: true,
-        status: 'published',
-        seo: {
-          metaTitle: 'Dr. Arun Varma Villa - Panampilly Nagar, Kochi Interiors',
-          metaDescription: 'Luxury 4BHK Villa interior renovation in Panampilly Nagar, Kochi by New Leaf Interiors.',
-          keywords: ['Panampilly Nagar villa', 'Kochi luxury interiors', 'villa renovation Kochi'],
-        },
-      },
-      {
-        ownerName: 'Deepak & Anjali Nair',
-        showOwnerName: true,
-        slug: 'deepak-anjali-nair-edappally',
-        projectCategory: 'Residential Interiors',
-        propertyType: '3BHK High-rise Apartment',
-        location: 'Edappally, Kochi',
-        description:
-          'Warm tones, fluted timber media wall, and an airy bedroom interior with tailored headboard and ambient night lighting. Space was optimized to feel light and expansive.',
-        startDate: new Date('2024-05-10'),
-        completionDate: new Date('2024-09-15'),
-        coverImage: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80',
-        isFeatured: true,
-        status: 'published',
-        seo: {
-          metaTitle: 'Deepak & Anjali Nair Residence - Edappally, Kochi',
-          metaDescription: 'Warm minimalist 3BHK apartment interior styling in Edappally, Kochi.',
-          keywords: ['Edappally apartment interior', 'TV unit Kochi', 'New Leaf Interiors'],
-        },
-      },
-      {
-        ownerName: 'Mathew Joseph',
-        showOwnerName: true,
-        slug: 'mathew-joseph-marine-drive',
-        projectCategory: 'Turnkey Interior Solutions',
-        propertyType: 'Duplex Penthouse',
-        location: 'Marine Drive, Kochi',
-        description:
-          'Waterfront penthouse interior designed with expansive double-height living room, state-of-the-art modular kitchen with breakfast counter, and custom walk-in wardrobes.',
-        startDate: new Date('2023-10-01'),
-        completionDate: new Date('2024-04-18'),
-        coverImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80',
-        isFeatured: true,
-        status: 'published',
-        seo: {
-          metaTitle: 'Mathew Joseph Penthouse - Marine Drive, Kochi Interiors',
-          metaDescription: 'Marine Drive Kochi luxury duplex penthouse interior execution by New Leaf Interiors.',
-          keywords: ['Marine Drive penthouse', 'luxury interiors Kochi', 'duplex interior design'],
-        },
-      },
-      {
-        ownerName: 'Private Client',
-        showOwnerName: false, // Owner opted for privacy: display location and property type only
-        slug: 'contemporary-waterfront-villa-aluva',
-        projectCategory: 'Residential Interiors',
-        propertyType: 'Contemporary Waterfront Villa',
-        location: 'Aluva, Kochi',
-        description:
-          'Private waterfront retreat with floor-to-ceiling glass, floating kitchen island, fluted acoustic accents, and generous master bedroom suite facing river Periyar.',
-        startDate: new Date('2024-02-01'),
-        completionDate: new Date('2024-08-30'),
-        coverImage: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
-        isFeatured: false,
-        status: 'published',
-        seo: {
-          metaTitle: 'Contemporary Waterfront Villa - Aluva, Kochi Interiors',
-          metaDescription: 'Waterfront villa interior architecture in Aluva, Kochi by New Leaf Interiors.',
-          keywords: ['Aluva villa interiors', 'riverfront home design Kochi'],
-        },
-      },
-    ];
+    const serviceMap = new Map<string, any>();
+    createdServices.forEach((s) => serviceMap.set(s.slug, s));
 
-    const createdProjects = await Project.insertMany(projectsData);
-    console.log('[Seed] Seeded Projects');
+    // 4. Seed Projects Associated with New Services
 
-    // 5. Seed Dynamic Project Rooms (Notice: Every project has distinct rooms!)
-    const pRahul = createdProjects[0];
-    const pArun = createdProjects[1];
-    const pDeepak = createdProjects[2];
-    const pMathew = createdProjects[3];
-    const pAluva = createdProjects[4];
+    const p1 = await Project.create({
+      ownerName: "Rahul Thomas",
+      showOwnerName: true,
+      slug: "rahul-thomas-residence-kakkanad",
+      projectServices: [
+        serviceMap.get("general-interior-design")?._id,
+        serviceMap.get("kitchen-furnishing")?._id,
+      ],
+      propertyType: "3BHK Luxury Apartment",
+      location: "Kakkanad, Kochi",
+      description:
+        "A contemporary 3BHK residence featuring elegant living spaces, customized kitchen furnishing, premium cabinetry, and modern interior finishes.",
+      coverImage:
+        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      status: "published",
+    });
+
+    const p2 = await Project.create({
+      ownerName: "Dr. Arun Varma",
+      showOwnerName: true,
+      slug: "dr-arun-varma-residence-panampilly-nagar",
+      projectServices: [
+        serviceMap.get("general-interior-design")?._id,
+        serviceMap.get("modern-tv-units")?._id,
+      ],
+      propertyType: "4BHK Independent Villa",
+      location: "Panampilly Nagar, Kochi",
+      description:
+        "A premium residential villa featuring sophisticated living room interiors, customized entertainment units, decorative wall panels, and elegant lighting.",
+      coverImage:
+        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      status: "published",
+    });
+
+    const p3 = await Project.create({
+      ownerName: "Deepak & Anjali Nair",
+      showOwnerName: true,
+      slug: "deepak-anjali-nair-edappally",
+      projectServices: [
+        serviceMap.get("custom-wardrobes")?._id,
+        serviceMap.get("custom-bedroom-cots")?._id,
+        serviceMap.get("kitchen-furnishing")?._id,
+      ],
+      propertyType: "3BHK High-rise Apartment",
+      location: "Edappally, Kochi",
+      description:
+        "A modern apartment featuring customized bedroom wardrobes, elegant cot designs, smart storage solutions, and premium modular kitchen furnishing.",
+      coverImage:
+        "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80",
+      isFeatured: true,
+      status: "published",
+    });
+
+    console.log("[Seed] Seeded Projects with updated service relationships");
+
+    // 5. Seed Project Rooms with Updated Room Types
 
     const projectRoomsData = [
-      // Project 1 (Rahul Thomas): Living Room, Modular Kitchen, Bedroom, TV Unit
+      // PROJECT 1 - Rahul Thomas
       {
-        project: pRahul._id,
-        roomType: roomTypeMap.get('living-room')!._id,
-        title: 'Open Living & Formal Foyer',
-        slug: 'living-room',
-        description: 'Living lounge featuring bespoke modular sectional sofa, fluted wood paneling, and warm indirect cove lighting.',
+        project: p1._id,
+        roomType: roomTypeMap.get("living-room")!._id,
+        title: "Living Room Interior",
+        slug: "living-room",
+        description:
+          "Contemporary living room featuring elegant furniture, warm ambient lighting, premium finishes, and customized interior elements.",
         displayOrder: 1,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Living room interior in Kakkanad, Kochi',
-            caption: 'Warm ivory lounge with custom teak wood furniture',
+            url: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+            altText: "Modern living room interior",
+            caption: "Elegant living room with warm ambient lighting",
             displayOrder: 1,
             isCover: true,
           },
           {
-            url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Lounge seating and natural daylight',
-            caption: 'Foyer transition to open lounge area',
+            url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+            altText: "Contemporary living space",
+            caption: "Contemporary living space with premium finishes",
             displayOrder: 2,
+            isCover: false,
           },
         ],
       },
       {
-        project: pRahul._id,
-        roomType: roomTypeMap.get('modular-kitchen')!._id,
-        title: 'L-Shaped Modular Kitchen',
-        slug: 'modular-kitchen',
-        description: 'BWP marine plywood cabinetry with dual-tone matte champagne and slate acrylic shutters, quartz counters, and Blum tandem drawers.',
+        project: p1._id,
+        roomType: roomTypeMap.get("modular-kitchen")!._id,
+        title: "Modular Kitchen Furnishing",
+        slug: "modular-kitchen",
+        description:
+          "Custom modular kitchen featuring modern cabinetry, premium countertops, functional storage, and elegant finishes.",
         displayOrder: 2,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Modular kitchen design in Kakkanad, Kochi',
-            caption: 'Dual-tone matte finish modular kitchen with seamless built-in appliances',
+            url: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80",
+            altText: "Modern modular kitchen",
+            caption: "Customized modular kitchen with premium cabinetry",
             displayOrder: 1,
             isCover: true,
-          },
-          {
-            url: 'https://images.unsplash.com/photo-1556909212-d5b604d0c90d?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Kitchen breakfast counter detail',
-            caption: 'Breakfast counter with pendant illumination',
-            displayOrder: 2,
           },
         ],
       },
       {
-        project: pRahul._id,
-        roomType: roomTypeMap.get('bedroom')!._id,
-        title: 'Master Bedroom Suite',
-        slug: 'bedroom',
-        description: 'Tranquil sanctuary with upholstered wall headboard, side pendant lights, and engineered wood floor finish.',
+        project: p1._id,
+        roomType: roomTypeMap.get("bedroom")!._id,
+        title: "Master Bedroom",
+        slug: "bedroom",
+        description:
+          "A comfortable master bedroom featuring customized furniture, elegant cot design, warm lighting, and coordinated interior finishes.",
         displayOrder: 3,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Master bedroom design in Kakkanad',
-            caption: 'Upholstered headboard with integrated bedside charging',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-      {
-        project: pRahul._id,
-        roomType: roomTypeMap.get('tv-unit')!._id,
-        title: 'Floating Media Wall',
-        slug: 'tv-unit',
-        description: 'Slatted timber wall accent with concealed wiring conduit and floating drawer console.',
-        displayOrder: 4,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Floating TV unit in Kakkanad',
-            caption: 'Minimalist floating console with hidden wire management',
+            url: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80",
+            altText: "Luxury master bedroom",
+            caption: "Elegant master bedroom interior",
             displayOrder: 1,
             isCover: true,
           },
         ],
       },
 
-      // Project 2 (Dr. Arun Varma, Panampilly Nagar): Living Room, Modular Kitchen, Wardrobe
+      // PROJECT 2 - Dr. Arun Varma
       {
-        project: pArun._id,
-        roomType: roomTypeMap.get('living-room')!._id,
-        title: 'Double-Height Living Hall',
-        slug: 'living-room',
-        description: 'Grand villa living space with bespoke teak accent chairs, custom linen drapery, and architectural lighting.',
+        project: p2._id,
+        roomType: roomTypeMap.get("living-room")!._id,
+        title: "Luxury Living Room",
+        slug: "living-room",
+        description:
+          "A sophisticated living room with contemporary furniture, decorative wall finishes, premium lighting, and a spacious layout.",
         displayOrder: 1,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Panampilly Nagar villa living hall',
-            caption: 'Double-height living room with natural ventilation',
+            url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+            altText: "Luxury villa living room",
+            caption: "Sophisticated villa living room design",
             displayOrder: 1,
             isCover: true,
           },
         ],
       },
       {
-        project: pArun._id,
-        roomType: roomTypeMap.get('modular-kitchen')!._id,
-        title: 'Island Wet & Dry Kitchen',
-        slug: 'modular-kitchen',
-        description: 'Spacious two-zone kitchen featuring an expansive center prep island, Calacatta quartz countertops, and pantry storage.',
+        project: p2._id,
+        roomType: roomTypeMap.get("tv-unit")!._id,
+        title: "Custom Entertainment TV Unit",
+        slug: "tv-unit",
+        description:
+          "Modern entertainment wall with customized TV cabinetry, decorative panels, integrated storage, and concealed cable management.",
         displayOrder: 2,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Island kitchen in Panampilly Nagar',
-            caption: 'Center kitchen island with integrated induction hob and downdraft hood',
+            url: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+            altText: "Modern TV unit design",
+            caption: "Contemporary entertainment wall and TV unit",
             displayOrder: 1,
             isCover: true,
           },
         ],
       },
       {
-        project: pArun._id,
-        roomType: roomTypeMap.get('wardrobe')!._id,
-        title: 'Walk-In Dressing Suite',
-        slug: 'wardrobe',
-        description: 'Smoked profile glass doors with perimeter warm LED light channels and velvet jewelry organizers.',
+        project: p2._id,
+        roomType: roomTypeMap.get("dining-room")!._id,
+        title: "Dining Room Interior",
+        slug: "dining-room",
+        description:
+          "A beautifully designed dining area with customized furniture, elegant lighting, and coordinated interior finishes.",
         displayOrder: 3,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Walk-in wardrobe in Panampilly Nagar',
-            caption: 'Profile glass wardrobe with warm integrated illumination',
+            url: "https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1200&q=80",
+            altText: "Modern dining room",
+            caption: "Elegant dining room interior",
             displayOrder: 1,
             isCover: true,
           },
         ],
       },
 
-      // Project 3 (Deepak & Anjali Nair, Edappally): Living Room, TV Unit, Bedroom
+      // PROJECT 3 - Deepak & Anjali Nair
       {
-        project: pDeepak._id,
-        roomType: roomTypeMap.get('living-room')!._id,
-        title: 'Warm Contemporary Living',
-        slug: 'living-room',
-        description: 'Compact urban apartment lounge arranged for warmth, natural conversation, and maximum floor area.',
+        project: p3._id,
+        roomType: roomTypeMap.get("wardrobe")!._id,
+        title: "Master Walk-In Wardrobe",
+        slug: "wardrobe",
+        description:
+          "Custom-designed wardrobe with premium finishes, spacious storage, organized shelving, and modern wardrobe accessories.",
         displayOrder: 1,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Living room in Edappally',
-            caption: 'Neutral linen sofa with brass accents and warm timber coffee table',
+            url: "https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1200&q=80",
+            altText: "Custom walk-in wardrobe",
+            caption: "Premium custom wardrobe with organized storage",
             displayOrder: 1,
             isCover: true,
           },
         ],
       },
       {
-        project: pDeepak._id,
-        roomType: roomTypeMap.get('tv-unit')!._id,
-        title: 'Acoustic Panel Entertainment Unit',
-        slug: 'tv-unit',
-        description: 'Fluted charcoal gray paneling behind OLED display with built-in ambient halo backlighting.',
+        project: p3._id,
+        roomType: roomTypeMap.get("bedroom")!._id,
+        title: "Contemporary Bedroom & Cot",
+        slug: "bedroom",
+        description:
+          "A contemporary bedroom featuring a customized cot, elegant headboard, practical storage, and warm interior finishes.",
         displayOrder: 2,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Acoustic TV wall unit Edappally',
-            caption: 'Charcoal fluted wall with concealed audio-video storage',
+            url: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80",
+            altText: "Contemporary bedroom with custom cot",
+            caption: "Modern bedroom with elegant customized furniture",
             displayOrder: 1,
             isCover: true,
           },
         ],
       },
       {
-        project: pDeepak._id,
-        roomType: roomTypeMap.get('bedroom')!._id,
-        title: 'Cozy Guest Bedroom',
-        slug: 'bedroom',
-        description: 'Earth-toned bedroom with rattan headboard accents and minimal study desk.',
+        project: p3._id,
+        roomType: roomTypeMap.get("modular-kitchen")!._id,
+        title: "Modern Modular Kitchen",
+        slug: "modular-kitchen",
+        description:
+          "A functional modular kitchen with contemporary cabinets, optimized storage, premium materials, and modern finishes.",
         displayOrder: 3,
         isPublished: true,
         images: [
           {
-            url: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Bedroom interior in Edappally',
-            caption: 'Natural rattan detailing with organic cotton bedding',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-
-      // Project 4 (Mathew Joseph, Marine Drive): Modular Kitchen, Wardrobe, Living Room, Bedroom
-      {
-        project: pMathew._id,
-        roomType: roomTypeMap.get('modular-kitchen')!._id,
-        title: 'High-Gloss Acrylic Kitchen',
-        slug: 'modular-kitchen',
-        description: 'Modern waterfront penthouse kitchen with anti-scratch PU lacquer and integrated wine rack.',
-        displayOrder: 1,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Marine Drive waterfront kitchen',
-            caption: 'Seamless handleless kitchen cabinetry with integrated LED gola profiles',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-      {
-        project: pMathew._id,
-        roomType: roomTypeMap.get('wardrobe')!._id,
-        title: 'Floor-to-Ceiling Wardrobes',
-        slug: 'wardrobe',
-        description: 'Full height sliding wardrobe system with textured fabric-laminate doors.',
-        displayOrder: 2,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Wardrobe system in Marine Drive penthouse',
-            caption: 'Full-height sliding wardrobe with internal sensor strip lights',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-      {
-        project: pMathew._id,
-        roomType: roomTypeMap.get('living-room')!._id,
-        title: 'Waterfront Panoramic Living Room',
-        slug: 'living-room',
-        description: 'Living room overlooking backwaters with imported marble floor tiles and Italian leather seating.',
-        displayOrder: 3,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Marine Drive living room',
-            caption: 'Panoramic waterfront living area with floor-to-ceiling glass',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-      {
-        project: pMathew._id,
-        roomType: roomTypeMap.get('bedroom')!._id,
-        title: 'Penthouse Master Suite',
-        slug: 'bedroom',
-        description: 'Expansive master bedroom with private balcony access, custom king platform bed, and reading nook.',
-        displayOrder: 4,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Penthouse master suite Marine Drive',
-            caption: 'Custom king platform bed with plush wool rug and reading lounge',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-
-      // Project 5 (Aluva Contemporary Villa): Living Room, Modular Kitchen, Wardrobe
-      {
-        project: pAluva._id,
-        roomType: roomTypeMap.get('living-room')!._id,
-        title: 'Riverside Living Lounge',
-        slug: 'living-room',
-        description: 'Open courtyard-inspired living room with indoor landscaped planter box and tropical teak wood ceiling rafters.',
-        displayOrder: 1,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Contemporary villa living lounge Aluva',
-            caption: 'Courtyard living room with natural stone and wooden rafters',
-            displayOrder: 1,
-            isCover: true,
-          },
-        ],
-      },
-      {
-        project: pAluva._id,
-        roomType: roomTypeMap.get('modular-kitchen')!._id,
-        title: 'Monochrome Modular Kitchen',
-        slug: 'modular-kitchen',
-        description: 'Matte charcoal cabinetry paired with warm wood accents and concealed spice storage.',
-        displayOrder: 2,
-        isPublished: true,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80',
-            altText: 'Monochrome modular kitchen Aluva',
-            caption: 'Matte charcoal cabinetry with concealed pantry and under-cabinet illumination',
+            url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+            altText: "Contemporary modular kitchen",
+            caption: "Modern kitchen furnishing and cabinetry",
             displayOrder: 1,
             isCover: true,
           },
@@ -731,15 +615,64 @@ const seedData = async () => {
     ];
 
     await ProjectRoom.insertMany(projectRoomsData);
-    console.log('[Seed] Seeded Project Rooms with dynamic project structures');
 
-    console.log('[Seed] Database seeding completed successfully!');
+    console.log(
+      "[Seed] Seeded Project Rooms with updated room type relationships",
+    );
+
+    // 6. Seed Reels with Simplified Schema
+    const reelsData = [
+      {
+        title: "Modular Kitchen Blum Hardware Calibration",
+        caption:
+          "Fine-tuning soft-close Blum hinges and tandem drawer runners on site.",
+        videoUrl:
+          "https://assets.mixkit.co/videos/preview/mixkit-modern-kitchen-interior-with-minimalist-design-41480-large.mp4",
+        thumbnailUrl:
+          "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=80",
+        isPublished: true,
+      },
+      {
+        title: "Bespoke Teak Wood Dining Table Fabrication",
+        caption:
+          "Master carpenter profiling the edges of a seasoned solid wood table.",
+        videoUrl:
+          "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-carpenter-measuring-a-piece-of-wood-42993-large.mp4",
+        thumbnailUrl:
+          "https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=600&q=80",
+        isPublished: true,
+      },
+      {
+        title: "Cove Ceiling Lighting Warm Test",
+        caption:
+          "Testing 3000K warm indirect ambient illumination in living lounge.",
+        videoUrl:
+          "https://assets.mixkit.co/videos/preview/mixkit-living-room-of-a-modern-apartment-41481-large.mp4",
+        thumbnailUrl:
+          "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80",
+        isPublished: true,
+      },
+      {
+        title: "Walk-In Wardrobe LED Sensor Activation",
+        caption:
+          "Profile glass sliding door sensor test revealing velvet organizer trays.",
+        videoUrl:
+          "https://assets.mixkit.co/videos/preview/mixkit-woman-opening-a-wardrobe-in-a-bedroom-42442-large.mp4",
+        thumbnailUrl:
+          "https://images.unsplash.com/photo-1558997519-83ea9252def8?auto=format&fit=crop&w=600&q=80",
+        isPublished: true,
+      },
+    ];
+
+    await Reel.insertMany(reelsData);
+    console.log("[Seed] Seeded Reels with simplified schema");
+
+    console.log("[Seed] Database seeding completed successfully!");
     process.exit(0);
   } catch (error) {
-    console.error('[Seed Error] Failed to seed database:', error);
+    console.error("[Seed Error] Failed to seed database:", error);
     process.exit(1);
   }
 };
 
 seedData();
-

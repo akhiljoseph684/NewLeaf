@@ -5,28 +5,24 @@ import { ProjectCard } from '@/components/projects/ProjectCard';
 import { ProjectFilter } from '@/components/projects/ProjectFilter';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { ConsultationCta } from '@/components/home/ConsultationCta';
-import { Project } from '@/types';
+import { Project, Service } from '@/types';
 
 interface ProjectsClientProps {
   initialProjects: Project[];
+  services: Service[];
 }
 
-export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+export const ProjectsClient: React.FC<ProjectsClientProps> = ({
+  initialProjects,
+  services,
+}) => {
+  const [selectedService, setSelectedService] = useState<string>('All');
   const [selectedPropertyType, setSelectedPropertyType] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const itemsPerPage = 9;
 
-  // Extract unique categories and property types from projects
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    initialProjects.forEach((p) => {
-      if (p.projectCategory) set.add(p.projectCategory);
-    });
-    return Array.from(set);
-  }, [initialProjects]);
-
+  // Extract unique property types
   const propertyTypes = useMemo(() => {
     const set = new Set<string>();
     initialProjects.forEach((p) => {
@@ -35,12 +31,19 @@ export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects 
     return Array.from(set);
   }, [initialProjects]);
 
-  // Filter projects
+  // Filter projects by service, property type, and search query
   const filteredProjects = useMemo(() => {
     return initialProjects.filter((project) => {
-      const matchesCategory =
-        selectedCategory === 'All' ||
-        project.projectCategory?.toLowerCase() === selectedCategory.toLowerCase();
+      // Service filter matching projectServices
+      let matchesService = selectedService === 'All';
+      if (!matchesService && project.projectServices) {
+        matchesService = project.projectServices.some((s: any) => {
+          if (typeof s === 'object' && s !== null) {
+            return s.slug === selectedService || s._id === selectedService || s.name === selectedService;
+          }
+          return s === selectedService;
+        });
+      }
 
       const matchesPropertyType =
         selectedPropertyType === 'All' ||
@@ -54,9 +57,9 @@ export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects 
         project.propertyType.toLowerCase().includes(query) ||
         project.description.toLowerCase().includes(query);
 
-      return matchesCategory && matchesPropertyType && matchesSearch;
+      return matchesService && matchesPropertyType && matchesSearch;
     });
-  }, [initialProjects, selectedCategory, selectedPropertyType, searchQuery]);
+  }, [initialProjects, selectedService, selectedPropertyType, searchQuery]);
 
   // Pagination
   const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
@@ -74,12 +77,12 @@ export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects 
           subtitle="Explore residential interiors designed around authentic lifestyles, durable materials, and calm aesthetics."
         />
 
-        {/* Filter & Search Bar */}
+        {/* Filter & Search Bar with Service Filtering */}
         <ProjectFilter
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={(cat) => {
-            setSelectedCategory(cat);
+          services={services}
+          selectedService={selectedService}
+          onSelectService={(serviceSlug) => {
+            setSelectedService(serviceSlug);
             setCurrentPage(1);
           }}
           propertyTypes={propertyTypes}
@@ -98,15 +101,15 @@ export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects 
         {/* Project Grid */}
         {paginatedProjects.length === 0 ? (
           <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-borderCream">
-            <p className="font-serif text-2xl text-charcoal">
-              No matching projects found
-            </p>
-            <p className="text-sm text-mutedTaupe mt-1">
-              Try adjusting your search query or filter selections.
+            <h4 className="font-serif text-xl font-medium text-charcoal">
+              No Projects Found
+            </h4>
+            <p className="text-sm text-mutedTaupe mt-2">
+              Try adjusting your filter or search query.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
             {paginatedProjects.map((project) => (
               <ProjectCard key={project._id || project.slug} project={project} />
             ))}
@@ -115,26 +118,24 @@ export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects 
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="mt-12 flex items-center justify-center gap-2">
-            {Array.from({ length: totalPages }).map((_, idx) => {
-              const pageNum = idx + 1;
-              return (
-                <button
-                  key={pageNum}
-                  onClick={() => {
-                    setCurrentPage(pageNum);
-                    window.scrollTo({ top: 300, behavior: 'smooth' });
-                  }}
-                  className={`w-10 h-10 rounded-full text-xs font-semibold transition-all ${
-                    currentPage === pageNum
-                      ? 'bg-charcoal text-white shadow-sm'
-                      : 'bg-white text-charcoal hover:bg-cream border border-borderCream'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              );
-            })}
+          <div className="flex justify-center items-center gap-2">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="px-4 py-2 text-xs uppercase tracking-wider font-semibold rounded-full border border-borderCream bg-white disabled:opacity-40 hover:bg-cream transition-colors"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-mutedTaupe px-3">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="px-4 py-2 text-xs uppercase tracking-wider font-semibold rounded-full border border-borderCream bg-white disabled:opacity-40 hover:bg-cream transition-colors"
+            >
+              Next
+            </button>
           </div>
         )}
       </div>
@@ -143,4 +144,3 @@ export const ProjectsClient: React.FC<ProjectsClientProps> = ({ initialProjects 
     </div>
   );
 };
-

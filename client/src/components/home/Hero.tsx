@@ -1,10 +1,21 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { BUSINESS_INFO } from '@/lib/constants';
+import { useBusinessSettings } from '@/store/hooks';
+import { formatWhatsAppLink } from '@/store/slices/settingsSlice';
 
 export const Hero: React.FC = () => {
+  const { business } = useBusinessSettings();
+  const whatsapp = business?.whatsappNumber || business?.whatsapp;
+  const whatsappUrl = formatWhatsAppLink(
+    whatsapp,
+    "Hi New Leaf Interiors, I would like to enquire about your interior design services."
+  );
+  const city = business?.address?.city || 'Kochi';
+
   return (
     <section className="relative min-h-[90vh] flex items-center pt-24 pb-16 bg-warmIvory overflow-hidden">
       {/* Background Subtle Gradient & Accents */}
@@ -15,17 +26,16 @@ export const Hero: React.FC = () => {
           {/* Editorial Content Column */}
           <div className="lg:col-span-6 space-y-6 lg:pr-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream border border-borderCream text-xs uppercase tracking-[0.25em] text-terracotta font-medium">
-              <span>Bespoke Interior Studio &bull; Kochi</span>
+              <span>Bespoke Interior Studio &bull; {city}</span>
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium text-charcoal tracking-tight leading-[1.15]">
-              Spaces Designed Around Your Life.
+              {business?.tagline || 'Spaces Designed Around Your Life.'}
             </h1>
 
             <p className="text-base sm:text-lg text-mutedTaupe leading-relaxed max-w-xl font-normal">
-              Thoughtfully designed interiors that bring together comfort,
-              functionality and timeless aesthetics. Crafted with passion in Kochi,
-              Kerala.
+              {business?.description ||
+                `Thoughtfully designed interiors that bring together comfort, functionality and timeless aesthetics.`}
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -37,15 +47,18 @@ export const Hero: React.FC = () => {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
 
-              <a
-                href={BUSINESS_INFO.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-cream hover:bg-borderCream/60 text-charcoal text-xs uppercase tracking-widest font-semibold rounded-full border border-borderCream transition-all"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
-                <span>Quick Consultation</span>
-              </a>
+              {whatsappUrl ? (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-cream hover:bg-borderCream/60 text-charcoal text-xs uppercase tracking-widest font-semibold rounded-full border border-borderCream transition-all"
+                  aria-label="Quick Consultation via WhatsApp"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>Quick Consultation</span>
+                </a>
+              ) : null}
             </div>
 
             {/* Quick Context Highlights */}
@@ -74,25 +87,17 @@ export const Hero: React.FC = () => {
           {/* Hero Visual Column */}
           <div className="lg:col-span-6">
             <div className="relative">
-              {/* Main Architectural Hero Image */}
+              {/* Main Architectural Hero Image - LOCAL IMAGE PRESERVED */}
               <div className="relative h-[440px] sm:h-[540px] rounded-2xl overflow-hidden shadow-elevated border border-borderCream">
                 <Image
-                  src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80"
-                  alt="New Leaf Interiors luxury living space design in Kochi"
+                  src="/images/hero.jpeg"
+                  alt={`${business?.businessName || 'New Leaf Interiors'} luxury living space design in ${city}`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6 text-white">
-                  <span className="text-xs uppercase tracking-[0.2em] text-cream/90 font-medium">
-                    Featured Project
-                  </span>
-                  <p className="font-serif text-xl sm:text-2xl font-medium mt-1">
-                    Rahul Thomas Residence &bull; Kakkanad
-                  </p>
-                </div>
               </div>
 
               {/* Offset Accent Card */}
@@ -112,4 +117,3 @@ export const Hero: React.FC = () => {
     </section>
   );
 };
-

@@ -4,13 +4,25 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Phone, MessageCircle } from 'lucide-react';
-import { NAV_LINKS, BUSINESS_INFO } from '@/lib/constants';
+import { NAV_LINKS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { useBusinessSettings } from '@/store/hooks';
+import { formatPhoneLink, formatWhatsAppLink } from '@/store/slices/settingsSlice';
+import Image from 'next/image';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+
+  const { business } = useBusinessSettings();
+  const phone = business?.phoneNumber || business?.phone;
+  const whatsapp = business?.whatsappNumber || business?.whatsapp;
+  const phoneLink = formatPhoneLink(phone);
+  const whatsappUrl = formatWhatsAppLink(
+    whatsapp,
+    "Hi New Leaf Interiors, I would like to enquire about your interior design services."
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,13 +43,27 @@ export const Header: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href="/" className="flex flex-col group">
-          <span className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-charcoal group-hover:text-terracotta transition-colors">
-            New Leaf
-          </span>
-          <span className="text-[10px] tracking-[0.3em] uppercase text-mutedTaupe font-sans -mt-1 font-medium">
-            Interiors &bull; Kochi
-          </span>
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 shrink-0">
+            <Image
+              src="/images/logo.png"
+              alt="New Leaf Interiors"
+              fill
+              priority
+              sizes="56px"
+              className="object-contain"
+            />
+          </div>
+            
+          <div className="flex flex-col">
+            <span className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-charcoal group-hover:text-terracotta transition-colors leading-tight">
+              {business?.businessName || 'New Leaf'}
+            </span>
+            
+            <span className="text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-mutedTaupe font-sans font-medium mt-1">
+              Interiors • {business?.address?.city || 'Kochi'}
+            </span>
+          </div>
         </Link>
 
         {/* Desktop Navigation */}
@@ -69,16 +95,18 @@ export const Header: React.FC = () => {
 
         {/* Header CTAs */}
         <div className="hidden sm:flex items-center space-x-3">
-          <a
-            href={BUSINESS_INFO.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs uppercase tracking-wider font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-full border border-emerald-200 transition-all"
-            aria-label="Chat on WhatsApp"
-          >
-            <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-            <span>WhatsApp</span>
-          </a>
+          {whatsappUrl ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs uppercase tracking-wider font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-full border border-emerald-200 transition-all"
+              aria-label="Chat on WhatsApp with New Leaf Interiors"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+              <span>WhatsApp</span>
+            </a>
+          ) : null}
 
           <Link
             href="/contact"
@@ -90,15 +118,17 @@ export const Header: React.FC = () => {
 
         {/* Mobile Hamburger Button */}
         <div className="flex items-center gap-2 lg:hidden">
-          <a
-            href={BUSINESS_INFO.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-emerald-700 bg-emerald-50 rounded-full border border-emerald-200"
-            aria-label="WhatsApp"
-          >
-            <MessageCircle className="w-5 h-5" />
-          </a>
+          {whatsappUrl ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 text-emerald-700 bg-emerald-50 rounded-full border border-emerald-200"
+              aria-label="Chat on WhatsApp with New Leaf Interiors"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </a>
+          ) : null}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 text-charcoal hover:text-terracotta rounded-lg focus:outline-none"
@@ -141,13 +171,16 @@ export const Header: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-borderCream flex flex-col gap-2.5">
-            <a
-              href={`tel:${BUSINESS_INFO.phoneClean}`}
-              className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-medium text-charcoal bg-cream rounded-full border border-borderCream"
-            >
-              <Phone className="w-4 h-4 text-terracotta" />
-              <span>{BUSINESS_INFO.phone}</span>
-            </a>
+            {phone && phoneLink ? (
+              <a
+                href={phoneLink}
+                className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-medium text-charcoal bg-cream rounded-full border border-borderCream"
+                aria-label={`Call ${phone}`}
+              >
+                <Phone className="w-4 h-4 text-terracotta" />
+                <span>{phone}</span>
+              </a>
+            ) : null}
             <Link
               href="/contact"
               onClick={() => setIsMobileMenuOpen(false)}
@@ -161,4 +194,3 @@ export const Header: React.FC = () => {
     </header>
   );
 };
-

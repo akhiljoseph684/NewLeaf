@@ -1,19 +1,17 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document, Types } from 'mongoose';
 
 export interface IProject extends Document {
   ownerName: string;
   showOwnerName: boolean;
   slug: string;
-  projectCategory: string; // e.g., 'Residential Interiors', 'Turnkey Renovation', 'Apartment Styling'
+  projectServices: Types.ObjectId[]; // Requirement 12: Associated services
   propertyType: string;    // e.g., '3BHK Luxury Apartment', '4BHK Villa', 'Duplex House'
   location: string;        // e.g., 'Kakkanad, Kochi'
   description: string;
-  startDate?: Date;
-  completionDate?: Date;
   coverImage: string;
   isFeatured: boolean;
   status: 'draft' | 'published' | 'archived';
-  seo: {
+  seo?: {
     metaTitle?: string;
     metaDescription?: string;
     keywords?: string[];
@@ -27,13 +25,17 @@ const ProjectSchema = new Schema<IProject>(
     ownerName: { type: String, required: true, trim: true },
     showOwnerName: { type: Boolean, default: true },
     slug: { type: String, required: true, trim: true, unique: true, index: true },
-    projectCategory: { type: String, required: true, trim: true, index: true },
+    projectServices: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'Service',
+        index: true,
+      },
+    ],
     propertyType: { type: String, required: true, trim: true, index: true },
     location: { type: String, required: true, trim: true, index: true },
-    description: { type: String, required: true },
-    startDate: { type: Date },
-    completionDate: { type: Date },
-    coverImage: { type: String, required: true },
+    description: { type: String, required: true, trim: true },
+    coverImage: { type: String, required: true, trim: true },
     isFeatured: { type: Boolean, default: false, index: true },
     status: {
       type: String,
@@ -42,9 +44,9 @@ const ProjectSchema = new Schema<IProject>(
       index: true,
     },
     seo: {
-      metaTitle: { type: String },
-      metaDescription: { type: String },
-      keywords: [{ type: String }],
+      metaTitle: { type: String, trim: true },
+      metaDescription: { type: String, trim: true },
+      keywords: [{ type: String, trim: true }],
     },
   },
   {
@@ -63,4 +65,3 @@ ProjectSchema.virtual('publicTitle').get(function (this: IProject) {
 });
 
 export const Project = model<IProject>('Project', ProjectSchema);
-

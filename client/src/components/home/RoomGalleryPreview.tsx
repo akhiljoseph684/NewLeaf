@@ -37,13 +37,15 @@ export const RoomGalleryPreview: React.FC<RoomGalleryPreviewProps> = ({ roomType
               href={`/gallery/${rt.slug}`}
               className="group relative h-80 rounded-2xl overflow-hidden shadow-subtle hover:shadow-elevated border border-borderCream transition-all duration-300 block"
             >
-              <Image
-                src={rt.coverImage}
-                alt={rt.name}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-              />
+              {rt.coverImage ? (
+                <Image
+                  src={rt.coverImage}
+                  alt={rt.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/30 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
                 <span className="text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold">

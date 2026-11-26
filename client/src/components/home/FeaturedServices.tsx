@@ -38,13 +38,15 @@ export const FeaturedServices: React.FC<FeaturedServicesProps> = ({ services }) 
               className="group bg-warmIvory rounded-2xl overflow-hidden border border-borderCream hover:border-terracotta/40 transition-all duration-300 shadow-subtle hover:shadow-elevated flex flex-col"
             >
               <div className="relative h-48 w-full overflow-hidden bg-cream">
-                <Image
-                  src={service.coverImage}
-                  alt={service.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {service.coverImage ? (
+                  <Image
+                    src={service.coverImage}
+                    alt={service.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent" />
                 <div className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm group-hover:bg-terracotta group-hover:text-white transition-colors">
                   <ArrowUpRight className="w-4 h-4" />

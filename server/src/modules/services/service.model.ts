@@ -1,19 +1,20 @@
 import { Schema, model, Document } from 'mongoose';
 
+export interface IServiceContent {
+  overview: string;
+  features: string[];
+  deliverables: string[];
+}
+
 export interface IService extends Document {
   name: string;
   slug: string;
   description: string;
-  content: {
-    overview?: string;
-    features: string[];
-    deliverables?: string[];
-  };
+  content: IServiceContent;
   coverImage: string;
-  matchingRoomTypeSlugs?: string[]; // E.g., ['modular-kitchen', 'kitchen']
+  matchingRoomTypeSlugs: string[]; // E.g., ['modular-kitchen', 'kitchen']
   isActive: boolean;
-  displayOrder: number;
-  seo: {
+  seo?: {
     metaTitle?: string;
     metaDescription?: string;
     keywords?: string[];
@@ -26,24 +27,25 @@ const ServiceSchema = new Schema<IService>(
   {
     name: { type: String, required: true, trim: true, unique: true },
     slug: { type: String, required: true, trim: true, unique: true, index: true },
-    description: { type: String, required: true },
+    description: { type: String, required: true, trim: true },
     content: {
-      overview: { type: String, default: '' },
-      features: [{ type: String }],
-      deliverables: [{ type: String }],
+      overview: { type: String, default: '', trim: true },
+      features: [{ type: String, trim: true }],
+      deliverables: [{ type: String, trim: true }],
     },
-    coverImage: { type: String, required: true },
-    matchingRoomTypeSlugs: [{ type: String }],
+    coverImage: { type: String, required: true, trim: true },
+    matchingRoomTypeSlugs: [{ type: String, trim: true }],
     isActive: { type: Boolean, default: true, index: true },
-    displayOrder: { type: Number, default: 0, index: true },
     seo: {
-      metaTitle: { type: String },
-      metaDescription: { type: String },
-      keywords: [{ type: String }],
+      metaTitle: { type: String, trim: true },
+      metaDescription: { type: String, trim: true },
+      keywords: [{ type: String, trim: true }],
     },
   },
   { timestamps: true }
 );
 
-export const Service = model<IService>('Service', ServiceSchema);
+// Compound index for sorting
+ServiceSchema.index({ createdAt: 1, name: 1 });
 
+export const Service = model<IService>('Service', ServiceSchema);

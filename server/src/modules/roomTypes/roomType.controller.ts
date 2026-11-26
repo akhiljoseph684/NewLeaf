@@ -4,7 +4,7 @@ import { RoomType } from './roomType.model.js';
 export const getRoomTypes = async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const roomTypes = await RoomType.find({ isActive: true })
-      .sort({ displayOrder: 1, name: 1 })
+      .sort({ createdAt: 1, name: 1 })
       .lean();
 
     res.status(200).json({

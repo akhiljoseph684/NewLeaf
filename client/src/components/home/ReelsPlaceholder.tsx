@@ -1,8 +1,12 @@
+'use client';
+
 import React from 'react';
 import { Instagram, Play, ArrowUpRight } from 'lucide-react';
-import { BUSINESS_INFO } from '@/lib/constants';
+import { useBusinessSettings } from '@/store/hooks';
 
 export const ReelsPlaceholder: React.FC = () => {
+  const { business } = useBusinessSettings();
+  const instagramUrl = business?.instagram || 'https://www.instagram.com/newleaf_interiors43/';
   return (
     <section className="py-20 bg-warmIvory border-t border-borderCream">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,7 +25,7 @@ export const ReelsPlaceholder: React.FC = () => {
           </div>
 
           <a
-            href={BUSINESS_INFO.instagramUrl}
+            href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 md:mt-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cream hover:bg-borderCream/80 text-charcoal text-xs uppercase tracking-wider font-semibold border border-borderCream transition-all group"
@@ -54,7 +58,7 @@ export const ReelsPlaceholder: React.FC = () => {
           ].map((item, idx) => (
             <a
               key={idx}
-              href={BUSINESS_INFO.instagramUrl}
+              href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative h-64 bg-cream/80 rounded-2xl overflow-hidden border border-borderCream flex flex-col justify-between p-5 hover:border-terracotta/40 transition-all shadow-subtle hover:shadow-elevated"

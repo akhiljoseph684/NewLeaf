@@ -1,0 +1,181 @@
+{
+  "family": "newleaf-interiors-prod",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::YOUR_AWS_ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::YOUR_AWS_ACCOUNT_ID:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "newleaf-server",
+      "image": "YOUR_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/newleaf-server:latest",
+      "essential": true,
+      "cpu": 384,
+      "memoryReservation": 512,
+      "portMappings": [
+        {
+          "containerPort": 5000,
+          "hostPort": 5000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "PORT", "value": "5000" },
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "CLIENT_ORIGIN", "value": "https://newleaf-interior.in" },
+        {
+          "name": "ADMIN_ORIGIN",
+          "value": "https://admin.newleaf-interior.in"
+        },
+        { "name": "WHATSAPP_RECIPIENT_PHONE", "value": "919544810427" }
+      ],
+      "secrets": [
+        {
+          "name": "MONGODB_URI",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:MONGODB_URI::"
+        },
+        {
+          "name": "SESSION_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:SESSION_SECRET::"
+        },
+        {
+          "name": "CLOUDINARY_CLOUD_NAME",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:CLOUDINARY_CLOUD_NAME::"
+        },
+        {
+          "name": "CLOUDINARY_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:CLOUDINARY_API_KEY::"
+        },
+        {
+          "name": "CLOUDINARY_API_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:CLOUDINARY_API_SECRET::"
+        },
+        {
+          "name": "FIREBASE_PROJECT_ID",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:FIREBASE_PROJECT_ID::"
+        },
+        {
+          "name": "FIREBASE_CLIENT_EMAIL",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:FIREBASE_CLIENT_EMAIL::"
+        },
+        {
+          "name": "FIREBASE_PRIVATE_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:FIREBASE_PRIVATE_KEY::"
+        },
+        {
+          "name": "WHATSAPP_PHONE_NUMBER_ID",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:WHATSAPP_PHONE_NUMBER_ID::"
+        },
+        {
+          "name": "WHATSAPP_ACCESS_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:WHATSAPP_ACCESS_TOKEN::"
+        },
+        {
+          "name": "GOOGLE_PLACES_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:GOOGLE_PLACES_API_KEY::"
+        },
+        {
+          "name": "GOOGLE_PLACES_PLACE_ID",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:GOOGLE_PLACES_PLACE_ID::"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://localhost:5000/api/v1/health || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 15
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/newleaf-interiors-prod",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "server"
+        }
+      }
+    },
+    {
+      "name": "newleaf-client",
+      "image": "YOUR_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/newleaf-client:latest",
+      "essential": true,
+      "cpu": 384,
+      "memoryReservation": 768,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "PORT", "value": "3000" },
+        {
+          "name": "NEXT_PUBLIC_SITE_URL",
+          "value": "https://newleaf-interior.in"
+        },
+        {
+          "name": "NEXT_PUBLIC_API_URL",
+          "value": "https://api.newleaf-interior.in/api/v1"
+        },
+        {
+          "name": "NEXT_PUBLIC_GOOGLE_MAPS_URL",
+          "value": "https://maps.google.com/?q=14/1284,+Augustus+Cyril+Line,+Nazareth,+Kochi,+Kerala+682002"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "NEXT_PUBLIC_GA_ID",
+          "valueFrom": "arn:aws:secretsmanager:ap-south-1:YOUR_AWS_ACCOUNT_ID:secret:newleaf/prod-secrets:NEXT_PUBLIC_GA_ID::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/newleaf-interiors-prod",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "client"
+        }
+      }
+    },
+    {
+      "name": "newleaf-admin",
+      "image": "YOUR_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/newleaf-admin:latest",
+      "essential": true,
+      "cpu": 256,
+      "memoryReservation": 512,
+      "portMappings": [
+        {
+          "containerPort": 3001,
+          "hostPort": 3001,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "PORT", "value": "3001" },
+        {
+          "name": "NEXT_PUBLIC_SITE_URL",
+          "value": "https://admin.newleaf-interior.in"
+        },
+        {
+          "name": "NEXT_PUBLIC_API_URL",
+          "value": "https://api.newleaf-interior.in/api/v1"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/newleaf-interiors-prod",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "admin"
+        }
+      }
+    }
+  ]
+}

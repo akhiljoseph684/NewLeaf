@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,19 +11,28 @@ interface ProjectCardProps {
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
+  // Extract associated service names
+  const serviceNames = (project.projectServices || [])
+    .map((s: any) => (typeof s === 'object' && s !== null ? s.name : String(s)))
+    .filter(Boolean);
+
+  const displayServiceText = serviceNames.length > 0 ? serviceNames.slice(0, 2).join(', ') : '';
+
   return (
     <Link
       href={`/projects/${project.slug}`}
       className="group block bg-white rounded-2xl overflow-hidden border border-borderCream hover:border-terracotta/40 transition-all duration-300 shadow-subtle hover:shadow-elevated flex flex-col"
     >
       <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-cream">
-        <Image
-          src={project.coverImage}
-          alt={project.displayTitle || project.propertyType}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-700"
-        />
+        {project.coverImage ? (
+          <Image
+            src={project.coverImage}
+            alt={project.displayTitle || project.propertyType}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/20 to-transparent" />
 
         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
@@ -56,12 +67,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             <span>View Project</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </span>
-          <span className="text-mutedTaupe font-light">
-            {project.projectCategory}
-          </span>
+          {displayServiceText ? (
+            <span className="text-mutedTaupe font-light line-clamp-1 max-w-[50%] text-right">
+              {displayServiceText}
+            </span>
+          ) : null}
         </div>
       </div>
     </Link>
   );
 };
-

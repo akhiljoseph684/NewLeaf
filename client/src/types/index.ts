@@ -15,10 +15,11 @@ export interface RoomType {
   description: string;
   coverImage: string;
   isActive: boolean;
-  displayOrder: number;
   totalProjects?: number;
   totalImages?: number;
   previewImages?: string[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ProjectRoom {
@@ -33,13 +34,20 @@ export interface ProjectRoom {
   isPublished: boolean;
 }
 
+export interface ProjectServiceRef {
+  _id: string;
+  name: string;
+  slug: string;
+}
+
 export interface Project {
   _id: string;
   ownerName?: string;
   showOwnerName: boolean;
   displayTitle: string;
   slug: string;
-  projectCategory: string;
+  projectCategory?: string;
+  projectServices?: Array<ProjectServiceRef | Service | string>;
   propertyType: string;
   location: string;
   description: string;
@@ -71,7 +79,6 @@ export interface Service {
   coverImage: string;
   matchingRoomTypeSlugs?: string[];
   isActive: boolean;
-  displayOrder: number;
   seo?: {
     metaTitle?: string;
     metaDescription?: string;
@@ -124,29 +131,49 @@ export interface RoomGalleryResponse {
   }>;
 }
 
+export interface DaySchedule {
+  isOpen: boolean;
+  openingTime: string;
+  closingTime: string;
+}
+
+export interface BusinessHours {
+  monday?: DaySchedule;
+  tuesday?: DaySchedule;
+  wednesday?: DaySchedule;
+  thursday?: DaySchedule;
+  friday?: DaySchedule;
+  saturday?: DaySchedule;
+  sunday?: DaySchedule;
+  weekdays?: string;
+}
+
+export interface SettingsAddress {
+  line1?: string;
+  area?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  fullAddress?: string;
+  googleMapsUrl?: string;
+}
+
 export interface Settings {
+  _id?: string;
   businessName: string;
   founderName: string;
-  tagline: string;
-  description: string;
-  address: {
-    line1: string;
-    area: string;
-    city: string;
-    state: string;
-    postalCode: string;
-    country: string;
-    fullAddress: string;
-    googleMapsUrl: string;
-  };
-  phone: string;
-  whatsapp: string;
-  instagram: string;
-  domain: string;
-  businessHours: {
-    weekdays: string;
-    sunday: string;
-  };
+  tagline?: string;
+  description?: string;
+  address: SettingsAddress;
+  phoneNumber?: string;
+  phone?: string;
+  whatsappNumber?: string;
+  whatsapp?: string;
+  instagram?: string;
+  domain?: string;
+  businessHours: BusinessHours;
 }
 
 export interface EnquiryFormValues {
@@ -166,6 +193,53 @@ export interface EnquiryResponse {
     name: string;
     createdAt: string;
   };
+}
+
+export interface ComparisonImageMedia {
+  url: string;
+  publicId?: string;
+}
+
+export interface Comparison {
+  _id: string;
+  title: string;
+  description?: string;
+  beforeImage: string | ComparisonImageMedia;
+  afterImage: string | ComparisonImageMedia;
+  isPublished?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type Transformation = Comparison;
+
+export interface Reel {
+  _id: string;
+  title: string;
+  caption?: string;
+  videoUrl: string;
+  thumbnailUrl?: string;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface GoogleReviewItem {
+  authorName: string;
+  authorPhotoUrl?: string;
+  rating: number;
+  relativeTimeDescription: string;
+  text: string;
+  time: number;
+}
+
+export interface GooglePlacesData {
+  name: string;
+  rating: number;
+  userRatingsTotal: number;
+  url: string;
+  reviews: GoogleReviewItem[];
+  writeReviewUrl: string;
 }
 
 export interface ApiResponse<T> {

@@ -26,6 +26,20 @@ const config: Config = {
         elevated: '0 12px 32px -4px rgba(36, 33, 30, 0.08)',
         modal: '0 24px 48px -8px rgba(36, 33, 30, 0.25)',
       },
+      keyframes: {
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+      },
+      animation: {
+        marquee: 'marquee 40s linear infinite',
+      },
+      aspectRatio: {
+        '16/10': '16 / 10',
+        '9/16': '9 / 16',
+        '4/3': '4 / 3',
+      },
     },
   },
   plugins: [],

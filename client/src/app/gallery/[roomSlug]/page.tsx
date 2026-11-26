@@ -137,13 +137,15 @@ export default async function GalleryRoomPage({
                 className="group bg-white rounded-xl overflow-hidden border border-borderCream shadow-subtle hover:shadow-elevated transition-all block text-center"
               >
                 <div className="relative h-28 w-full overflow-hidden bg-cream">
-                  <Image
-                    src={cat.coverImage}
-                    alt={cat.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, 16vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  {cat.coverImage ? (
+                    <Image
+                      src={cat.coverImage}
+                      alt={cat.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 16vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : null}
                   <div className="absolute inset-0 bg-charcoal/20 group-hover:bg-charcoal/40 transition-colors" />
                 </div>
                 <div className="p-2.5">

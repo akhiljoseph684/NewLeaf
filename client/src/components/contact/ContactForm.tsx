@@ -1,36 +1,35 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { submitEnquiry } from '@/services/api';
-import { INITIAL_SERVICES } from '@/lib/constants';
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { fetchServices, submitEnquiry } from "@/services/api";
 
 const contactSchema = z.object({
   name: z
     .string()
-    .min(2, 'Name must be at least 2 characters')
-    .max(100, 'Name cannot exceed 100 characters'),
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name cannot exceed 100 characters"),
   phone: z
     .string()
-    .min(7, 'Please provide a valid phone number')
-    .max(20, 'Phone number is too long'),
+    .min(7, "Please provide a valid phone number")
+    .max(20, "Phone number is too long"),
   email: z
     .string()
-    .email('Please provide a valid email')
+    .email("Please provide a valid email")
     .optional()
-    .or(z.literal('')),
+    .or(z.literal("")),
   interestedService: z.string().optional(),
   projectLocation: z
     .string()
-    .min(2, 'Please specify your property location (e.g., Kakkanad, Kochi)')
-    .max(150, 'Location is too long'),
+    .min(2, "Please specify your property location (e.g., Kakkanad, Kochi)")
+    .max(150, "Location is too long"),
   message: z
     .string()
-    .min(5, 'Please share a brief note about your requirements')
-    .max(2000, 'Message cannot exceed 2000 characters'),
+    .min(5, "Please share a brief note about your requirements")
+    .max(2000, "Message cannot exceed 2000 characters"),
 });
 
 type ContactFormInputs = z.infer<typeof contactSchema>;
@@ -43,18 +42,49 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [successRef, setSuccessRef] = useState<string | null>(null);
+  const [services, setServices] = useState<any[]>([]);
+  const [isLoadingServices, setIsLoadingServices] = useState(true);
+
+  React.useEffect(() => {
+    const loadServices = async () => {
+      try {
+        const response = await fetchServices();
+
+        setServices(response);
+      } catch (error) {
+        console.error("Failed to fetch services:", error);
+      } finally {
+        setIsLoadingServices(false);
+      }
+    };
+
+    loadServices();
+  }, []);
 
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<ContactFormInputs>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
-      interestedService: initialService || '',
+      interestedService: initialService || "",
     },
   });
+
+  React.useEffect(() => {
+    if (initialService && services.length > 0) {
+      const exists = services.some(
+        (service) => service.name === initialService,
+      );
+
+      if (exists) {
+        setValue("interestedService", initialService);
+      }
+    }
+  }, [initialService, services, setValue]);
 
   const onSubmit = async (data: ContactFormInputs) => {
     setIsSubmitting(true);
@@ -65,13 +95,15 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
         setSuccessRef(response.data.referenceNumber);
         reset();
       } else {
-        setServerError(response.message || 'Failed to submit enquiry. Please try again.');
+        setServerError(
+          response.message || "Failed to submit enquiry. Please try again.",
+        );
       }
     } catch (err: any) {
       const msg =
         err.response?.data?.message ||
         err.message ||
-        'Network error. Please try again or reach out directly via WhatsApp.';
+        "Network error. Please try again or reach out directly via WhatsApp.";
       setServerError(msg);
     } finally {
       setIsSubmitting(false);
@@ -121,7 +153,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
           Start a Conversation
         </h3>
         <p className="text-xs text-mutedTaupe mt-1">
-          Tell us about your home and timeline. We will get back to you promptly.
+          Tell us about your home and timeline. We will get back to you
+          promptly.
         </p>
       </div>
 
@@ -140,7 +173,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
           </label>
           <input
             type="text"
-            {...register('name')}
+            {...register("name")}
             placeholder="e.g. Rahul Thomas"
             className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors"
           />
@@ -156,7 +189,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
           </label>
           <input
             type="tel"
-            {...register('phone')}
+            {...register("phone")}
             placeholder="+91 98765 43210"
             className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors"
           />
@@ -170,11 +203,12 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
         {/* Email */}
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">
-            Email Address <span className="text-mutedTaupe font-normal">(Optional)</span>
+            Email Address{" "}
+            <span className="text-mutedTaupe font-normal">(Optional)</span>
           </label>
           <input
             type="email"
-            {...register('email')}
+            {...register("email")}
             placeholder="you@example.com"
             className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors"
           />
@@ -188,14 +222,19 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
           <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal mb-1.5">
             Interested Service
           </label>
+
           <select
-            {...register('interestedService')}
-            className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors"
+            {...register("interestedService")}
+            disabled={isLoadingServices}
+            className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors disabled:opacity-60"
           >
-            <option value="">Select a Service</option>
-            {INITIAL_SERVICES.map((s) => (
-              <option key={s} value={s}>
-                {s}
+            <option value="">
+              {isLoadingServices ? "Loading services..." : "Select a Service"}
+            </option>
+
+            {services.map((service) => (
+              <option key={service._id} value={service.name}>
+                {service.name}
               </option>
             ))}
           </select>
@@ -209,7 +248,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
         </label>
         <input
           type="text"
-          {...register('projectLocation')}
+          {...register("projectLocation")}
           placeholder="e.g. Kakkanad, Panampilly Nagar, Marine Drive, Kochi"
           className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors"
         />
@@ -227,7 +266,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
         </label>
         <textarea
           rows={4}
-          {...register('message')}
+          {...register("message")}
           placeholder="Describe your property (e.g. 3BHK flat, villa renovation), expected move-in timeline, or specific questions..."
           className="w-full px-4 py-3 bg-cream/20 border border-borderCream rounded-xl text-sm text-charcoal focus:outline-none focus:border-terracotta transition-colors resize-none"
         />
@@ -255,9 +294,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
       </button>
 
       <p className="text-[11px] text-mutedTaupe text-center">
-        Your information is kept strictly confidential and only used for your design consultation.
+        Your information is kept strictly confidential and only used for your
+        design consultation.
       </p>
     </form>
   );
 };
-

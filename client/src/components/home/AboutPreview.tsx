@@ -1,10 +1,24 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { BUSINESS_INFO } from '@/lib/constants';
+import { useBusinessSettings } from '@/store/hooks';
 
 export const AboutPreview: React.FC = () => {
+  const { business } = useBusinessSettings();
+
+  const founderName = business?.founderName || 'Manu Augustine';
+  const businessName = business?.businessName || 'New Leaf Interiors';
+  const city = business?.address?.city || 'Kochi';
+  const state = business?.address?.state || 'Kerala';
+  const street = business?.address?.street || business?.address?.line1 || '14/1284, Augustus Cyril Line';
+  const postalCode = business?.address?.postalCode || '682002';
+
+  const locationBadge = [city, state].filter(Boolean).join(' \u2022 ');
+  const addressLine = [street, city, postalCode].filter(Boolean).join(', ');
+
   return (
     <section className="py-24 bg-warmIvory">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,8 +27,8 @@ export const AboutPreview: React.FC = () => {
           <div className="lg:col-span-6 relative">
             <div className="relative h-[480px] sm:h-[540px] rounded-2xl overflow-hidden shadow-elevated border border-borderCream">
               <Image
-                src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80"
-                alt="Architectural interior craftsmanship at New Leaf Interiors"
+                src="/images/about.jpeg"
+                alt={`Architectural interior craftsmanship at ${businessName}`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
@@ -28,10 +42,10 @@ export const AboutPreview: React.FC = () => {
                 Design Studio
               </p>
               <p className="font-serif text-xl font-medium text-charcoal mt-1">
-                Kochi &bull; Kerala
+                {locationBadge}
               </p>
               <p className="text-xs text-mutedTaupe mt-1.5 leading-relaxed">
-                Nazareth, Kochi 682002
+                {addressLine}
               </p>
             </div>
           </div>
@@ -47,17 +61,17 @@ export const AboutPreview: React.FC = () => {
             </h2>
 
             <p className="text-base text-mutedTaupe leading-relaxed">
-              Founded by <strong>{BUSINESS_INFO.founder}</strong> in Kochi, New Leaf Interiors
-              was born from a belief that homes should be deeply personal, calming, and built to
+              Founded by <strong>{founderName}</strong> in {city}, {businessName}
+              {' '}was born from a belief that homes should be deeply personal, calming, and built to
               endure. We avoid fleeting trends in favor of warm material palettes, durable
               carpentry, and purposeful ergonomics.
             </p>
 
             <div className="space-y-3 pt-2">
               {[
-                'Every project is customized to the homeowner’s exact daily rituals',
+                'Every project is customized to the homeowner\u2019s exact daily rituals',
                 'Marine-grade boiling water proof plywood for tropical resistance',
-                'Direct design leadership and site supervision by Manu Augustine',
+                `Direct design leadership and site supervision by ${founderName}`,
                 'Collaborative milestone reviews with zero hidden surprises',
               ].map((point, index) => (
                 <div key={index} className="flex items-start gap-3">
@@ -82,4 +96,3 @@ export const AboutPreview: React.FC = () => {
     </section>
   );
 };
-

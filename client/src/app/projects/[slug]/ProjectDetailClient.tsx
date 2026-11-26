@@ -73,9 +73,6 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({ projec
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-cream border border-borderCream text-xs uppercase tracking-widest text-terracotta font-semibold">
-                {project.projectCategory}
-              </span>
               <span className="px-3 py-1 rounded-full bg-charcoal text-white text-xs uppercase tracking-widest font-semibold">
                 {project.propertyType}
               </span>
@@ -90,13 +87,6 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({ projec
                 <MapPin className="w-4 h-4 text-terracotta" />
                 <span className="text-charcoal font-medium">{project.location}</span>
               </div>
-
-              {project.completionDate && (
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-mutedTaupe" />
-                  <span>Handover: {formatDate(project.completionDate)}</span>
-                </div>
-              )}
 
               <div className="flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-mutedTaupe" />
@@ -116,15 +106,17 @@ export const ProjectDetailClient: React.FC<ProjectDetailClientProps> = ({ projec
         </div>
 
         {/* Project Cover Image */}
-        <div className="relative h-[460px] sm:h-[580px] rounded-2xl overflow-hidden mt-10 shadow-elevated border border-borderCream">
-          <Image
-            src={project.coverImage}
-            alt={project.displayTitle}
-            fill
-            priority
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover"
-          />
+        <div className="relative h-[460px] sm:h-[580px] rounded-2xl overflow-hidden mt-10 shadow-elevated border border-borderCream bg-cream">
+          {project.coverImage ? (
+            <Image
+              src={project.coverImage}
+              alt={project.displayTitle}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover"
+            />
+          ) : null}
         </div>
       </section>
 

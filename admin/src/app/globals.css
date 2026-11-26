@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-warm-ivory: #F8F5EF;
+    --color-cream: #F1EADF;
+    --color-charcoal: #24211E;
+    --color-dark-brown: #33251D;
+    --color-muted-taupe: #8A7B6D;
+    --color-terracotta: #A95732;
+    --color-border-cream: #E5DDCF;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #F8F5EF;
+    color: #2C241D;
+  }
+
+  body {
+    background-color: #F8F5EF;
+    color: #2C241D;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, Cambria, serif;
+}
+
+.font-sans {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+}

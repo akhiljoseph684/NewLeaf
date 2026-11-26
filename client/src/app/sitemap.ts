@@ -1,9 +1,11 @@
 import { MetadataRoute } from 'next';
 import { fetchProjects, fetchServices, fetchRoomTypes } from '@/services/api';
-import { BUSINESS_INFO } from '@/lib/constants';
+import { getServerSettings } from '@/lib/serverSettings';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = BUSINESS_INFO.domain.replace(/\/$/, '');
+  const settings = await getServerSettings();
+  const domain = settings?.domain || process.env.NEXT_PUBLIC_SITE_URL || 'https://newleaf-interior.in';
+  const baseUrl = domain.replace(/\/$/, '');
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

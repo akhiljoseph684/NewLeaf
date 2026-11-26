@@ -5,7 +5,7 @@ import { ProjectRoom } from '../projectRooms/projectRoom.model.js';
 export const getGalleryRooms = async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const roomTypes = await RoomType.find({ isActive: true })
-      .sort({ displayOrder: 1, name: 1 })
+      .sort({ createdAt: 1, name: 1 })
       .lean();
 
     // Calculate photograph counts and sample images per room type
@@ -161,7 +161,7 @@ export const getFeaturedGallery = async (_req: Request, res: Response, next: Nex
         select: 'ownerName showOwnerName slug propertyType location isFeatured',
       })
       .populate('roomType', 'name slug')
-      .sort({ displayOrder: 1 })
+      .sort({ createdAt: -1 })
       .limit(20)
       .lean();
 

@@ -1,8 +1,15 @@
+'use client';
+
 import React from 'react';
 import { Star, MessageSquare } from 'lucide-react';
-import { BUSINESS_INFO } from '@/lib/constants';
+import { useBusinessSettings } from '@/store/hooks';
 
 export const ReviewsPlaceholder: React.FC = () => {
+  const { business } = useBusinessSettings();
+  const mapsUrl =
+    business?.address?.googleMapsUrl ||
+    'https://maps.google.com/?q=New+Leaf+Interiors+Kochi';
+
   return (
     <section className="py-20 bg-cream/30 border-t border-borderCream">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -30,7 +37,7 @@ export const ReviewsPlaceholder: React.FC = () => {
             Have you completed a project with us? Leave us your feedback on our Google Business Profile.
           </p>
           <a
-            href={BUSINESS_INFO.address.googleMapsUrl}
+            href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-terracotta hover:underline"
@@ -42,4 +49,3 @@ export const ReviewsPlaceholder: React.FC = () => {
     </section>
   );
 };
-

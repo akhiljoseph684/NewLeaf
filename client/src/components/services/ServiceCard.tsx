@@ -12,13 +12,15 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
   return (
     <div className="bg-white rounded-2xl overflow-hidden border border-borderCream shadow-subtle hover:shadow-elevated transition-all flex flex-col group">
       <div className="relative h-64 w-full overflow-hidden bg-cream">
-        <Image
-          src={service.coverImage}
-          alt={service.name}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-700"
-        />
+        {service.coverImage ? (
+          <Image
+            src={service.coverImage}
+            alt={service.name}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent" />
         <div className="absolute bottom-4 left-4 right-4 text-white">
           <h3 className="font-serif text-2xl font-medium tracking-tight">

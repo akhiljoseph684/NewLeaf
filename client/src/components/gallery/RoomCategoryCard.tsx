@@ -9,19 +9,22 @@ interface RoomCategoryCardProps {
 }
 
 export const RoomCategoryCard: React.FC<RoomCategoryCardProps> = ({ roomType }) => {
+  if(roomType.totalImages === 0)return null
   return (
     <Link
       href={`/gallery/${roomType.slug}`}
       className="group bg-white rounded-2xl overflow-hidden border border-borderCream shadow-subtle hover:shadow-elevated transition-all flex flex-col"
     >
       <div className="relative h-72 w-full overflow-hidden bg-cream">
-        <Image
-          src={roomType.coverImage}
-          alt={roomType.name}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-700"
-        />
+        {roomType.coverImage ? (
+          <Image
+            src={roomType.coverImage}
+            alt={roomType.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent" />
 
         {roomType.totalImages !== undefined && (
