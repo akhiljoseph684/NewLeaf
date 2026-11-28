@@ -1,19 +1,26 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Menu, X, Phone, MessageCircle } from 'lucide-react';
-import { NAV_LINKS } from '@/lib/constants';
-import { cn } from '@/lib/utils';
-import { useBusinessSettings } from '@/store/hooks';
-import { formatPhoneLink, formatWhatsAppLink } from '@/store/slices/settingsSlice';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X, Phone, MessageCircle } from "lucide-react";
+import { NAV_LINKS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { useBusinessSettings } from "@/store/hooks";
+import {
+  formatPhoneLink,
+  formatWhatsAppLink,
+} from "@/store/slices/settingsSlice";
+import Image from "next/image";
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   const { business } = useBusinessSettings();
   const phone = business?.phoneNumber || business?.phone;
@@ -21,24 +28,24 @@ export const Header: React.FC = () => {
   const phoneLink = formatPhoneLink(phone);
   const whatsappUrl = formatWhatsAppLink(
     whatsapp,
-    "Hi New Leaf Interiors, I would like to enquire about your interior design services."
+    "Hi New Leaf Interiors, I would like to enquire about your interior design services.",
   );
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-40 transition-all duration-300',
+        "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
         isScrolled
-          ? 'bg-warmIvory/90 backdrop-blur-md shadow-subtle py-3 border-b border-borderCream/60'
-          : 'bg-warmIvory/70 backdrop-blur-sm py-5'
+          ? "bg-warmIvory/90 backdrop-blur-md shadow-subtle py-3 border-b border-borderCream/60"
+          : "bg-warmIvory/70 backdrop-blur-sm py-5",
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -54,14 +61,14 @@ export const Header: React.FC = () => {
               className="object-contain"
             />
           </div>
-            
+
           <div className="flex flex-col">
             <span className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-charcoal group-hover:text-terracotta transition-colors leading-tight">
-              {business?.businessName || 'New Leaf'}
+              {business?.businessName || "New Leaf"}
             </span>
-            
+
             <span className="text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-mutedTaupe font-sans font-medium mt-1">
-              Interiors • {business?.address?.city || 'Kochi'}
+              Interiors • {business?.address?.city || "Kochi"}
             </span>
           </div>
         </Link>
@@ -70,18 +77,18 @@ export const Header: React.FC = () => {
         <nav className="hidden lg:flex items-center space-x-8">
           {NAV_LINKS.map((link) => {
             const isActive =
-              link.href === '/'
-                ? pathname === '/'
+              link.href === "/"
+                ? pathname === "/"
                 : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'text-sm tracking-wide transition-colors font-medium py-1 relative',
+                  "text-sm tracking-wide transition-colors font-medium py-1 relative",
                   isActive
-                    ? 'text-terracotta font-semibold'
-                    : 'text-charcoal hover:text-terracotta'
+                    ? "text-terracotta font-semibold"
+                    : "text-charcoal hover:text-terracotta",
                 )}
               >
                 {link.label}
@@ -149,8 +156,8 @@ export const Header: React.FC = () => {
           <div className="flex flex-col space-y-2">
             {NAV_LINKS.map((link) => {
               const isActive =
-                link.href === '/'
-                  ? pathname === '/'
+                link.href === "/"
+                  ? pathname === "/"
                   : pathname.startsWith(link.href);
               return (
                 <Link
@@ -158,10 +165,10 @@ export const Header: React.FC = () => {
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={cn(
-                    'px-3 py-2.5 rounded-md text-base font-medium transition-colors',
+                    "px-3 py-2.5 rounded-md text-base font-medium transition-colors",
                     isActive
-                      ? 'bg-cream text-terracotta font-semibold'
-                      : 'text-charcoal hover:bg-cream/60'
+                      ? "bg-cream text-terracotta font-semibold"
+                      : "text-charcoal hover:bg-cream/60",
                   )}
                 >
                   {link.label}

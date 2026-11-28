@@ -8,6 +8,7 @@ RUN npm install
 COPY tsconfig.json next.config.mjs postcss.config.mjs tailwind.config.ts ./
 COPY src/ ./src/
 COPY public/ ./public/
+COPY .env* ./
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production

@@ -184,7 +184,7 @@ export default function ProjectsPage() {
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D3124] text-white text-xs font-semibold hover:bg-[#284231] shadow transition-all self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#1D3124] text-white text-xs font-semibold hover:bg-[#284231] shadow transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>New Project</span>
@@ -192,23 +192,26 @@ export default function ProjectsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#EAE3D2] flex flex-col md:flex-row gap-4 justify-between items-center shadow-xs">
-        <form onSubmit={handleSearchSubmit} className="relative w-full md:w-96">
+      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-[#EAE3D2] flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between items-stretch sm:items-center shadow-xs">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="relative w-full sm:flex-1 sm:max-w-md"
+        >
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by owner, property, or location..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#D5C9B3] text-xs focus:outline-none focus:ring-2 focus:ring-[#1D3124]"
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#D5C9B3] text-xs focus:outline-none focus:ring-2 focus:ring-[#1D3124]"
           />
-          <Search className="w-4 h-4 text-[#8A7B6A] absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-[#8A7B6A] absolute left-3 top-3" />
         </form>
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
           <span className="text-xs font-semibold text-[#8A7B6A]">Status:</span>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-[#D5C9B3] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#1D3124] bg-white"
+            className="flex-1 sm:flex-none min-w-0 sm:min-w-[140px] px-3 py-2.5 rounded-xl border border-[#D5C9B3] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#1D3124] bg-white"
           >
             <option value="all">All Statuses</option>
             <option value="published">Published</option>
@@ -230,18 +233,18 @@ export default function ProjectsPage() {
       ) : (
         <>
           {/* Mobile Card Grid (Requirement 8 responsive fix) */}
-          <div className="grid gap-4 md:hidden">
+          <div className="grid grid-cols-1 gap-3 sm:gap-4 md:hidden">
             {projects.map((p) => (
               <div
                 key={p._id}
-                className="bg-white rounded-2xl border border-[#EAE3D2] p-4 shadow-sm flex flex-col space-y-3 hover:bg-[#F8F5EF]"
+                className="bg-white rounded-xl sm:rounded-2xl border border-[#EAE3D2] p-3 sm:p-4 shadow-sm flex flex-col gap-3 min-w-0 hover:bg-[#F8F5EF] cursor-pointer"
                 onClick={() => router.push(`/projects/${p._id}`)}
               >
                 <div className="flex items-center gap-3">
                   <img
                     src={p.coverImage}
                     alt={p.ownerName}
-                    className="w-16 h-14 object-cover rounded-xl border border-[#D5C9B3] shrink-0"
+                    className="w-14 h-14 sm:w-16 sm:h-14 object-cover rounded-lg sm:rounded-xl border border-[#D5C9B3] shrink-0"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm text-[#1D3124] truncate">
@@ -249,7 +252,7 @@ export default function ProjectsPage() {
                         ? `${p.ownerName} Residence`
                         : `${p.propertyType}`}
                     </div>
-                    <div className="text-[11px] text-[#8A7B6A] truncate">
+                    <div className="text-[11px] text-[#8A7B6A] break-words">
                       {p.location} &bull; {p.propertyType}
                     </div>
                     {!p.showOwnerName && (
@@ -302,7 +305,7 @@ export default function ProjectsPage() {
                       <Edit className="w-3.5 h-3.5" />
                     </button>
                     <button
-                      onClick={(e) =>{
+                      onClick={(e) => {
                         e.stopPropagation();
                         setDeleteTarget({
                           id: p._id,
@@ -310,8 +313,8 @@ export default function ProjectsPage() {
                             p.showOwnerName && p.ownerName
                               ? `${p.ownerName} Residence`
                               : `${p.propertyType} - ${p.location}`,
-                        })}
-                      }
+                        });
+                      }}
                       className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
                       title="Delete Project"
                     >
@@ -412,7 +415,7 @@ export default function ProjectsPage() {
                             <Edit className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={(e) =>{
+                            onClick={(e) => {
                               e.stopPropagation();
                               setDeleteTarget({
                                 id: p._id,
@@ -420,8 +423,8 @@ export default function ProjectsPage() {
                                   p.showOwnerName && p.ownerName
                                     ? `${p.ownerName} Residence`
                                     : `${p.propertyType} - ${p.location}`,
-                              })}
-                            }
+                              });
+                            }}
                             className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
                             title="Delete Project"
                           >
@@ -440,8 +443,8 @@ export default function ProjectsPage() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-[#D5C9B3] my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-xl sm:rounded-2xl w-full max-w-xl p-3 sm:p-6 shadow-2xl border border-[#D5C9B3] my-2 sm:my-8 max-h-[96dvh] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-[#EAE3D2]">
               <h2 className="text-lg font-serif font-bold text-[#1D3124]">
                 {editingProject ? "Edit Project" : "Create New Project"}
@@ -626,18 +629,18 @@ export default function ProjectsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EAE3D2]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 pt-4 border-t border-[#EAE3D2]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#D5C9B3] text-[#4E4438] hover:bg-[#F8F5EF]"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[#D5C9B3] text-[#4E4438] hover:bg-[#F8F5EF]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || !formData.coverImage}
-                  className="px-5 py-2 rounded-lg bg-[#1D3124] text-white font-semibold hover:bg-[#284231] shadow disabled:opacity-50"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#1D3124] text-white font-semibold hover:bg-[#284231] shadow disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
