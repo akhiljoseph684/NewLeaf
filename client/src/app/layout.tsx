@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css"
+import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingActionButtons } from "@/components/layout/FloatingActionButtons";
@@ -38,6 +38,16 @@ export const metadata: Metadata = {
   authors: [{ name: "Manu Augustine" }, { name: "New Leaf Interiors" }],
   creator: "New Leaf Interiors",
   publisher: "New Leaf Interiors",
+  icons: {
+    icon: [
+      {
+        url: "/icon.png",
+        type: "image/png",
+      },
+    ],
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
   formatDetection: {
     telephone: true,
     address: true,
