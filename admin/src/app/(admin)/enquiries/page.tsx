@@ -587,19 +587,6 @@ export default function EnquiriesPage() {
 
                 <div className="flex items-center gap-2 sm:pt-5">
                   <button
-                    onClick={() => {
-                      setDeleteTarget({
-                        id: selectedEnquiry._id,
-                        name: selectedEnquiry.name,
-                      });
-                    }}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Delete
-                  </button>
-
-                  <button
                     onClick={() => setSelectedEnquiry(null)}
                     className="flex-1 sm:flex-none px-5 py-2.5 rounded-lg bg-[#1D3124] text-white text-xs font-semibold hover:bg-[#294632] transition-colors"
                   >
