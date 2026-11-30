@@ -8,7 +8,7 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 export const metadata: Metadata = {
   title: "Contact Us | Studio in Nazareth, Kochi | New Leaf Interiors",
   description:
-    "Get in touch with New Leaf Interiors in Kochi, Kerala. Book a consultation for modular kitchens, complete home interiors, and turnkey design solutions. Call +91 95448 10427.",
+    "Get in touch with New Leaf Interiors in Kochi, Kerala. Book a consultation for modular kitchens, complete home interiors, and turnkey design solutions. Call +91 79077 22132.",
 };
 
 interface ContactPageProps {

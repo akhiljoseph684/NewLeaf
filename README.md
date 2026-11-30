@@ -4,7 +4,7 @@ A complete, premium, production-quality public website for **New Leaf Interiors*
 
 - **Founder & Principal**: Manu Augustine
 - **Studio Address**: 14/1284, Augustus Cyril Line, Nazareth, Kochi, Kerala 682002, India
-- **Phone & WhatsApp**: +91 95448 10427
+- **Phone & WhatsApp**: +91 79077 22132
 - **Instagram**: [https://www.instagram.com/newleaf_interiors43/](https://www.instagram.com/newleaf_interiors43/)
 - **Website Domain**: [https://newleaf-interior.in/](https://newleaf-interior.in/)
 - **Studio Hours**: Monday–Saturday: 10 AM–6 PM | Sunday: Closed

@@ -27,7 +27,7 @@ export default async function PrivacyPolicyPage() {
       .filter(Boolean)
       .join(", ") ||
     "14/1284, Augustus Cyril Line, Nazareth, Kochi, Kerala 682002";
-  const phone = settings?.phoneNumber || settings?.phone || "+91 95448 10427";
+  const phone = settings?.phoneNumber || settings?.phone || "+91 79077 22132";
 
   return (
     <div className="pt-28 pb-16 bg-warmIvory min-h-screen">

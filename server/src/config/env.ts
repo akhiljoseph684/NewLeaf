@@ -23,17 +23,22 @@ export const ENV = {
     PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n") || "",
   },
   WHATSAPP: {
-    API_TOKEN: process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || "",
+    API_TOKEN:
+      process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_ACCESS_TOKEN || "",
     PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID || "",
     BUSINESS_ACCOUNT_ID: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || "",
     NOTIFICATION_RECIPIENT:
-      process.env.WHATSAPP_NOTIFICATION_RECIPIENT || process.env.WHATSAPP_RECIPIENT_PHONE || "+919544810427",
+      process.env.WHATSAPP_NOTIFICATION_RECIPIENT ||
+      process.env.WHATSAPP_RECIPIENT_PHONE ||
+      "+917907722132",
     WEBHOOK_VERIFY_TOKEN:
-      process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || "newleaf_webhook_secret_2026",
+      process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN ||
+      "newleaf_webhook_secret_2026",
   },
   GOOGLE_PLACES: {
     API_KEY: process.env.GOOGLE_PLACES_API_KEY || "",
-    PLACE_ID: process.env.GOOGLE_PLACE_ID || process.env.GOOGLE_PLACES_PLACE_ID || "",
+    PLACE_ID:
+      process.env.GOOGLE_PLACE_ID || process.env.GOOGLE_PLACES_PLACE_ID || "",
   },
   SUPERADMIN: {
     EMAIL: process.env.SUPERADMIN_EMAIL || "admin@newleaf-interior.in",
@@ -53,12 +58,19 @@ export function validateEnv(): void {
   // Critical variables required for baseline database and authentication operation
   if (!process.env.MONGODB_URI) {
     if (isProduction) missingCritical.push("MONGODB_URI");
-    else missingOptional.push("MONGODB_URI (falling back to mongodb://localhost:27017/newleaf_interiors)");
+    else
+      missingOptional.push(
+        "MONGODB_URI (falling back to mongodb://localhost:27017/newleaf_interiors)",
+      );
   }
 
-  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === "change-me") {
+  if (
+    !process.env.SESSION_SECRET ||
+    process.env.SESSION_SECRET === "change-me"
+  ) {
     if (isProduction) missingCritical.push("SESSION_SECRET");
-    else missingOptional.push("SESSION_SECRET (using default development secret)");
+    else
+      missingOptional.push("SESSION_SECRET (using default development secret)");
   }
 
   // Cloudinary credentials required for media upload features
@@ -68,20 +80,30 @@ export function validateEnv(): void {
 
   // Third party optional integrations
   if (!ENV.WHATSAPP.API_TOKEN || !ENV.WHATSAPP.PHONE_NUMBER_ID) {
-    missingOptional.push("WHATSAPP_API_TOKEN / WHATSAPP_ACCESS_TOKEN (notifications will be logged to database)");
+    missingOptional.push(
+      "WHATSAPP_API_TOKEN / WHATSAPP_ACCESS_TOKEN (notifications will be logged to database)",
+    );
   }
   if (!ENV.GOOGLE_PLACES.API_KEY || !ENV.GOOGLE_PLACES.PLACE_ID) {
-    missingOptional.push("GOOGLE_PLACES_API_KEY / GOOGLE_PLACE_ID (Google reviews will use local fallback structure)");
+    missingOptional.push(
+      "GOOGLE_PLACES_API_KEY / GOOGLE_PLACE_ID (Google reviews will use local fallback structure)",
+    );
   }
 
   if (missingOptional.length > 0) {
-    console.log(`[Config Notice] Optional integrations unconfigured or using defaults:`);
+    console.log(
+      `[Config Notice] Optional integrations unconfigured or using defaults:`,
+    );
     missingOptional.forEach((v) => console.log(`  - ${v}`));
   }
 
   if (isProduction && missingCritical.length > 0) {
-    console.error(`[Fatal Startup Error] Required production environment variables are missing:`);
+    console.error(
+      `[Fatal Startup Error] Required production environment variables are missing:`,
+    );
     missingCritical.forEach((v) => console.error(`  - ${v}`));
-    throw new Error(`Production startup aborted due to missing critical variables: ${missingCritical.join(", ")}`);
+    throw new Error(
+      `Production startup aborted due to missing critical variables: ${missingCritical.join(", ")}`,
+    );
   }
 }

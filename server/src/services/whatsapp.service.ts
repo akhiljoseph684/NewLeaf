@@ -13,7 +13,7 @@ export interface WhatsAppNotificationPayload {
 export async function sendWhatsAppEnquiryNotification(
   data: WhatsAppNotificationPayload,
 ) {
-  const recipient = ENV.WHATSAPP.NOTIFICATION_RECIPIENT || "+919544810427";
+  const recipient = ENV.WHATSAPP.NOTIFICATION_RECIPIENT || "+917907722132";
   const cleanRecipient = recipient.replace(/[^0-9]/g, "");
 
   const textBody = `🌿 *New Leaf Interiors — New Enquiry Alert*

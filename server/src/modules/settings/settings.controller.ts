@@ -30,10 +30,10 @@ export const getPublicSettings = async (
           googleMapsUrl:
             "https://maps.google.com/?q=14/1284,+Augustus+Cyril+Line,+Nazareth,+Kochi,+Kerala+682002",
         },
-        phoneNumber: "+91 95448 10427",
-        phone: "+91 95448 10427",
-        whatsappNumber: "+91 95448 10427",
-        whatsapp: "+91 95448 10427",
+        phoneNumber: "+91 79077 22132",
+        phone: "+91 79077 22132",
+        whatsappNumber: "+91 79077 22132",
+        whatsapp: "+91 79077 22132",
         instagram: "https://www.instagram.com/newleaf_interiors43/",
         domain: "https://newleaf-interior.in/",
         businessHours: {

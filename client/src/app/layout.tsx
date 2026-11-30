@@ -95,7 +95,7 @@ export default async function RootLayout({
 
   const businessName = settings?.businessName || "New Leaf Interiors";
   const founderName = settings?.founderName || "Manu Augustine";
-  const phone = settings?.phoneNumber || settings?.phone || "+91 95448 10427";
+  const phone = settings?.phoneNumber || settings?.phone || "+91 79077 22132";
   const cleanPhone = phone.replace(/[^\d+]/g, "");
   const domain = settings?.domain || SITE_URL;
   const street =

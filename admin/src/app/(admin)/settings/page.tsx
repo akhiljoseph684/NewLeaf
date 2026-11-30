@@ -289,7 +289,7 @@ export default function SettingsPage() {
                     phone: e.target.value,
                   })
                 }
-                placeholder="+91 95448 10427"
+                placeholder="+91 79077 22132"
                 className="w-full p-2.5 rounded-lg border border-[#D5C9B3] focus:ring-2 focus:ring-[#1D3124]"
               />
             </div>
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                     whatsapp: e.target.value,
                   })
                 }
-                placeholder="+91 95448 10427"
+                placeholder="+91 79077 22132"
                 className="w-full p-2.5 rounded-lg border border-[#D5C9B3] focus:ring-2 focus:ring-[#1D3124]"
               />
             </div>
