@@ -505,6 +505,26 @@ export default function SettingsPage() {
               className="w-full p-2.5 rounded-lg border border-[#D5C9B3]"
             />
           </div>
+          <div>
+            <label className="block font-semibold text-[#4E4438] mb-1">
+              Write Review URL
+            </label>
+            <input
+              type="url"
+              value={settings?.address?.writeReviewUrl || ""}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  address: {
+                    ...settings?.address,
+                    writeReviewUrl: e.target.value,
+                  },
+                })
+              }
+              placeholder="https://search.google.com/..."
+              className="w-full p-2.5 rounded-lg border border-[#D5C9B3]"
+            />
+          </div>
         </div>
 
         {/* Individual 7-Day Business Hours (Requirement 16) */}

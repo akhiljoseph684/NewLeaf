@@ -94,6 +94,11 @@ const SettingsSchema = new Schema<ISettings>(
         default:
           "https://maps.google.com/?q=14/1284,+Augustus+Cyril+Line,+Nazareth,+Kochi,+Kerala+682002",
       },
+      writeReviewUrl: {
+        type: String,
+        default:
+          "https://search.google.com/local/writereview?placeid=ChIJayPa1MVtCDsRO6WrID2rlY0",
+      },
     },
     phoneNumber: { type: String, default: "+91 79077 22132", trim: true },
     phone: { type: String, default: "+91 79077 22132", trim: true },

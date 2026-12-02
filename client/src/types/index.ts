@@ -158,6 +158,7 @@ export interface SettingsAddress {
   country?: string;
   fullAddress?: string;
   googleMapsUrl?: string;
+  writeReviewUrl?: string;
 }
 
 export interface Settings {
