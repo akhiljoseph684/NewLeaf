@@ -39,7 +39,6 @@ const navItems = [
   { name: "Before & After", href: "/comparisons", icon: SplitSquareVertical },
   { name: "Reels", href: "/reels", icon: Video },
   { name: "Enquiries", href: "/enquiries", icon: Mail },
-  { name: "Google Reviews", href: "/reviews", icon: Star },
   { name: "Website Settings", href: "/settings", icon: Settings },
   { name: "Admin Users", href: "/users", icon: Users, superAdminOnly: true },
 ];
