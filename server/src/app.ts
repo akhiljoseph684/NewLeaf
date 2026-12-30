@@ -57,7 +57,7 @@ export const getCookieDomain = (): string | undefined => {
 
 // Reusable MongoDB session store leveraging existing Mongoose connection
 const mongoStore = MongoStore.create({
-  clientPromise: mongoose.connection.asPromise().then((conn) => conn.getClient()),
+  clientPromise: mongoose.connection.asPromise().then((conn) => conn.getClient() as any),
   collectionName: 'admin_sessions',
   ttl: SIXTY_DAYS_SECONDS,
   autoRemove: 'native', // Native MongoDB TTL index cleanup
