@@ -23,7 +23,8 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  // Fail fast during server/build rendering so static generation never exceeds the 60s timeout
+  timeout: typeof window === 'undefined' ? 5000 : 10000,
 });
 
 // Projects

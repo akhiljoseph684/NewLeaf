@@ -43,42 +43,48 @@ export default async function HomePage() {
   let googleReviewsData: GooglePlacesData | undefined = undefined;
   let comparisons: Comparison[] = [];
 
-  // Fetch sections independently with individual error boundaries
-  try {
-    projects = await fetchFeaturedProjects();
-  } catch {
+  // Fetch all homepage sections concurrently so timeouts don't compound during static generation
+  const [
+    projectsResult,
+    servicesResult,
+    roomTypesResult,
+    reelsResult,
+    comparisonsResult,
+    googleReviewsResult,
+  ] = await Promise.allSettled([
+    fetchFeaturedProjects(),
+    fetchServices(),
+    fetchRoomTypes(),
+    fetchReels(),
+    fetchComparisons(),
+    fetchGoogleReviews(),
+  ]);
+
+  if (projectsResult.status === "fulfilled") {
+    projects = projectsResult.value;
+  } else {
     projectsError = "Unable to load featured projects at this time.";
   }
 
-  try {
-    services = await fetchServices();
-  } catch {
+  if (servicesResult.status === "fulfilled") {
+    services = servicesResult.value;
+  } else {
     servicesError = "Unable to load interior services at this time.";
   }
 
-  try {
-    roomTypes = await fetchRoomTypes();
-  } catch {
+  if (roomTypesResult.status === "fulfilled") {
+    roomTypes = roomTypesResult.value;
+  } else {
     roomTypesError = "Unable to load room collections at this time.";
   }
 
-  try {
-    reels = await fetchReels();
-  } catch {
-    reels = [];
-  }
-
-  try {
-    comparisons = await fetchComparisons();
-  } catch {
-    comparisons = [];
-  }
-
-  try {
-    googleReviewsData = await fetchGoogleReviews();
-  } catch {
-    googleReviewsData = undefined;
-  }
+  reels = reelsResult.status === "fulfilled" ? reelsResult.value : [];
+  comparisons =
+    comparisonsResult.status === "fulfilled" ? comparisonsResult.value : [];
+  googleReviewsData =
+    googleReviewsResult.status === "fulfilled"
+      ? googleReviewsResult.value
+      : undefined;
 
   return (
     <>

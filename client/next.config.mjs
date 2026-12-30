@@ -34,10 +34,14 @@ const nextConfig = {
   },
   compress: true,
   poweredByHeader: false,
-  experimental: {
-    cpus: 1,
-    workerThreads: false,
-  },
+  ...(process.env.VERCEL
+    ? {}
+    : {
+        experimental: {
+          cpus: 1,
+          workerThreads: false,
+        },
+      }),
 };
 
 export default nextConfig;
